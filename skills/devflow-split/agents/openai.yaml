@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: split a Task"
+  short_description: "Split a large Task into independently shippable Tasks"
+
+policy:
+  allow_implicit_invocation: false

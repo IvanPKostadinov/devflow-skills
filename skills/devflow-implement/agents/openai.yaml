@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: implement a Task"
+  short_description: "Implement a planned Task Step by Step"
+
+policy:
+  allow_implicit_invocation: false
