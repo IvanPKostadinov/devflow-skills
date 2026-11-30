@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: setup"
+  short_description: "Set up the workspace, tickets folder, profile and models"
+
+policy:
+  allow_implicit_invocation: false
