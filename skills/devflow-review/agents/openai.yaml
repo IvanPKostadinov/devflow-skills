@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: review a Task"
+  short_description: "Review a Task with independent reviewer agents"
+
+policy:
+  allow_implicit_invocation: false

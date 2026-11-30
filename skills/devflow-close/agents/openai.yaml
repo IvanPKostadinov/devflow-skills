@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: close tickets"
+  short_description: "Clean up finished ticket folders"
+
+policy:
+  allow_implicit_invocation: false

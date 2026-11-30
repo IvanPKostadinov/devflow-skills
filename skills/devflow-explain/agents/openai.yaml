@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: explain"
+  short_description: "Explain a topic in three layers of depth"
+
+policy:
+  allow_implicit_invocation: false
