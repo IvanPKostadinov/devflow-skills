@@ -49,7 +49,7 @@ Each skill folder holds its `SKILL.md`, its templates and briefs, and `agents/op
 
 Cursor also reads `~/.claude/skills/`, so with both `-a cursor` and `-a claude-code` it lists each skill twice. That's harmless; to avoid it, install for Claude Code only on machines where you don't use Cursor.
 
-### Option 2: link a clone, for working on the skills
+### Option 2: install from a clone, for working on the skills
 
 Clone this repo, and from its folder run:
 
@@ -58,7 +58,7 @@ Clone this repo, and from its folder run:
 ./install.sh cursor claude-code   # or only the agents you name
 ```
 
-It links every skill from your clone into the folders above, so your edits apply in the next new chat. Run it again after adding a skill. To switch from option 1, first run `npx skills remove -g devflow-{workflow,plan,split,implement,review,pr-comments,peer-review,close,explain}`.
+It copies every skill from your clone into the folders above. It copies rather than links, because Cursor lists linked skill folders in the `/` menu but its agent doesn't load them. So after changing or adding a skill, run it again, then open a new chat. It only replaces the copies it made, and removes its copies of skills that are no longer in the repo. To switch from option 1, first run `npx skills remove -g devflow-{workflow,plan,split,implement,review,pr-comments,peer-review,close,explain}`.
 
 ### Check the install
 
@@ -349,12 +349,12 @@ Nothing here applies outside these skills: there are no hooks or rules, and in C
 | `skills/devflow-close/` | Checks whether a ticket is finished, and deletes or archives its local folder after asking |
 | `skills/devflow-explain/` | Explains a topic in three layers (`templates/layers.md`), with where to look in `sources.md` |
 | `skills/*/agents/openai.yaml` | Codex metadata: display name, and no implicit invocation |
-| `install.sh` | Links the skills into `~/.agents/skills/` and `~/.claude/skills/` for the agents on this machine, and reports the config and profile |
+| `install.sh` | Copies the skills into `~/.agents/skills/` and `~/.claude/skills/` for the agents on this machine, and reports the config and profile |
 
 ## Adding a skill
 
 1. Create `skills/devflow-<name>/SKILL.md` with `disable-model-invocation: true` and a description of at most about 300 characters that starts with when to use it. Reference the shared rules as `../devflow-workflow/conventions.md` instead of repeating them, and copy the check for a missing `devflow-workflow` from another skill. Never hardcode paths or company specifics; use `<workspace_root>`, `<tickets_dir>` and the profile's sections.
 2. Add `agents/openai.yaml` with a display name, a short description and `allow_implicit_invocation: false`.
 3. Add a row to the "Installed skills" table in `conventions.md`, and update the rows of skills that now point to it.
-4. Run `./install.sh` to link it. Once it's pushed, people who installed with `npx skills` get it by running the install command again.
+4. Run `./install.sh` to install it. Once it's pushed, people who installed with `npx skills` get it by running the install command again.
 5. Add the skill to this README: a section under "Skills", a row in "Repo layout", and a row in the dependency table under Install option 1 if it needs another skill besides `devflow-workflow`.
