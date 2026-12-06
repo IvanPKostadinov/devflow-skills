@@ -1,6 +1,6 @@
 # devflow-skills
 
-Agent skills for the stages of software development: planning the roadmap, turning it into a Jira backlog, the technical design of a Jira ticket, splitting it, implementing it Task by Task, reviewing your own work, answering PR feedback, reviewing colleagues' PRs, explaining code, and cleaning up. They work in any project and in Cursor, Claude Code and Codex.
+Agent skills for the stages of software development: planning the roadmap, turning it into a Jira backlog, the technical design of a Jira ticket, splitting it, implementing it Task by Task, reviewing your own work, answering PR feedback, reviewing colleagues' PRs, verifying a Story against its acceptance criteria, preparing a release, explaining code, and cleaning up. They work in any project and in Cursor, Claude Code and Codex.
 
 Everything stays on your laptop: the skills live in your agent's skills folder, and the ticket files live in a separate local-only folder that you choose. What's specific to your project (its repos, commands, release files, review checks and the platforms it integrates with) goes in a profile, which the setup generates from your repos.
 
@@ -28,6 +28,7 @@ Pick the agents you use: `-a cursor`, `-a codex` and `-a claude-code` can be com
 |-----|-----|
 | Everything | `--skill '*'` |
 | Plan the roadmap and the backlog | `--skill devflow-setup --skill devflow-roadmap --skill devflow-backlog` |
+| Verify and release | `--skill devflow-setup --skill devflow-verify --skill devflow-release` |
 | Design and implement tickets | `--skill devflow-setup --skill devflow-tech-design --skill devflow-implement` |
 | Review colleagues' PRs | `--skill devflow-setup --skill devflow-self-review --skill devflow-peer-review` |
 
@@ -135,7 +136,8 @@ A profile says how your project works, so the skills don't have to guess. It's a
 | After a contract change | Planning and implementing a contract change: the regenerate and sync commands, the files never edited by hand, the deploy order |
 | Database migrations | Creating and applying migrations, and the generated files to commit |
 | Release files | Finishing a Task: change files, feature gates |
-| Verify methods | How Steps are checked beyond unit tests: test environments, manual checks |
+| Verify methods | How Steps and Stories are checked beyond unit tests: test environments, end-to-end tests, test data, manual checks |
+| Release process | The deploy and rollback checklist: environments, tags, how to deploy, who approves, app stores, the changelog |
 | Review checks | Extra rules for the review lenses |
 | External platforms | Tickets that depend on a third-party platform: its API docs and product help. The platform docs check and `platform-<name>.md` are offered only for platforms listed here |
 | Helper skills | The team's skills for each helper role |
@@ -148,7 +150,7 @@ A profile says how your project works, so the skills don't have to guess. It's a
 
 ### Chat titles
 
-Cursor only. With `rename_chats: true`, each skill renames its chat once it knows the Jira key: `<KEY>: <Jira title> – <action>`, without a repo prefix such as `api: ` in the title. The action is the skill's: `Backlog`, `Tech design`, `Split`, `Implement`, `Self-review`, `PR feedback`, `Peer review`, `Close` or `Explain`. A second chat with the same title gets ` 02`, then ` 03`, and so on.
+Cursor only. With `rename_chats: true`, each skill renames its chat once it knows the Jira key: `<KEY>: <Jira title> – <action>`, without a repo prefix such as `api: ` in the title. The action is the skill's: `Backlog`, `Tech design`, `Split`, `Implement`, `Self-review`, `PR feedback`, `Peer review`, `Verify`, `Release`, `Close` or `Explain`. A second chat with the same title gets ` 02`, then ` 03`, and so on.
 
 ```
 PROJ-1241: Skip empty order IDs in the export – Implement
@@ -173,7 +175,10 @@ flowchart LR
     D --> E["Review agents: /devflow-self-review (optional)"]
     E --> F["Commit and push, only when you approve"]
     F --> P["Reviewer comments: /devflow-pr-feedback"]
-    P -.->|"All PRs merged, Jira done"| G["/devflow-close"]
+    P -.->|"All PRs merged"| V["/devflow-verify: test the Story"]
+    V --> L["/devflow-release: go/no-go, notes, checklist"]
+    V -.->|"Story done"| G["/devflow-close"]
+    L -.-> G
 ```
 
 1. **Roadmap.** `/devflow-roadmap` writes the project plan, for people: goals, milestones, roadmap items, risks and product decisions, each with a stable ID such as `M5.2`. It lives where your team keeps documents: a Google Doc, a Confluence page or a markdown file.
@@ -182,7 +187,9 @@ flowchart LR
 4. **Task chats.** For each Task, open a new chat, pick the model the plan recommends for it, and paste the prompt from the plan's "Starting a task chat" section. The plan file carries the context between chats.
 5. **Questions.** Whenever a skill needs a decision, it asks as multiple choice with the recommended answer first: with Cursor's or Claude Code's question tool, or as numbered options in Codex. Whatever the question is about (a commit's files and message, a PR draft, a split preview) is written in the chat first, and the question repeats the key details. For questions about requirements or design, the last option lets a research agent investigate first. Every answer is logged in the ticket's `decisions.md`, with who answered and its level: Product decisions belong in the roadmap (`/devflow-roadmap decisions <KEY>` adds them), Code decisions in the repo, and Ticket decisions stay with the ticket.
 6. **Review comments.** When reviewers comment on a PR, `/devflow-pr-feedback` triages the comments against the plan and decisions, and fixes or answers them after asking.
-7. **Closing.** Once every PR is merged and the Jira issues are done, `/devflow-close` deletes or archives the ticket folder, after asking.
+7. **Verifying.** Once the Story's PRs are merged and deployed to a test environment, `/devflow-verify <KEY>` writes a test plan from the acceptance criteria and constraints, runs what it can, walks you through the manual checks, and records the acceptance verdict.
+8. **Releasing.** `/devflow-release M5` collects what ships, runs a go/no-go check, writes the release notes and the deploy and rollback checklist, and marks the release. It never deploys.
+9. **Closing.** Once every PR is merged and the Jira issues are done, `/devflow-close` moves the ticket's decisions to the roadmap and the repos, then deletes or archives the ticket folder, after asking.
 
 Outside your own tickets, `/devflow-peer-review` reviews a colleague's PR and drafts inline comments for you to approve. At any point, `/devflow-explain` explains a ticket, a PR or any part of the codebase, from a short summary down to a full walk-through.
 
@@ -330,6 +337,39 @@ Reads the ticket files and the PR's unresolved threads, checks each one against 
 
 Checks out the PR in a temporary worktree, runs the requirements and code lenses (plus the helper-skill lenses that resolve), skips points others already made, verifies every finding, and drafts comments tagged `blocking:`, `suggestion:`, `question:` or `nit:`. It asks per comment, and posts one pending or comment-only review after you approve. It never approves or requests changes unless you ask.
 
+### `/devflow-verify`: verify a Story
+
+```
+/devflow-verify PROJ-1234
+```
+
+The testing step: does the Story, as merged, do what its acceptance criteria and the roadmap's constraints say, without breaking what was there?
+
+1. Reads the Story, its Tasks, the ticket files and the profile's *Verify methods*, and checks that every Task is merged and deployed to the environment you'll test in.
+2. Writes `verify.md`: cases for each acceptance criterion (main path, error, empty and edge states), each constraint the Story touches, and the neighbouring flows that could break, plus a short exploratory charter. Each case is marked as covered by an existing test, runnable by the agent, or manual.
+3. Runs the tests and agent checks, never against production and never with real people's data, then walks you through the manual cases one at a time.
+4. For each failure, asks whether to fix it in the Story, log it as a bug (through `/devflow-backlog intake`), accept it as a known issue, or change the criterion.
+5. Records the verdict (Accepted, Accepted with known issues, or Not accepted) and who signed off, and offers to add it to the Story as a Jira comment. It never moves the issue to Done.
+
+### `/devflow-release`: prepare a release
+
+```
+/devflow-release M5
+/devflow-release 1.4.0
+/devflow-release PROJ-1234 PROJ-1240
+```
+
+The release step: what goes out, whether it's ready, what people are told, and how it's deployed and rolled back. It never deploys and never changes production.
+
+1. Collects the issues in scope (a milestone's Epic, a fix version, or keys) and the code merged since the last tag, and matches them.
+2. Checks readiness: scope done, Stories verified, no blocking bugs, CI green, migrations safe, deploy order, feature gate states, release files, monitoring and open findings.
+3. Recommends Go, Go with conditions or No go, and records your decision.
+4. Writes release notes for users (plain language, no keys) and for the team (issues, PRs, migrations, gates, known issues), and the deploy and rollback checklist from the profile's *Release process*.
+5. Offers to tag the repos, create GitHub releases and set the Jira fix version, each after asking.
+6. After the release, records the smoke checks, offers to mark the milestone `Done` in the roadmap, and runs a three-question retrospective.
+
+Its files are kept in `<tickets_dir>/_releases/<version or M5>/`.
+
 ### `/devflow-close`: delete or archive finished ticket folders
 
 ```
@@ -375,11 +415,12 @@ A role is resolved the first time a step needs it: from `helper_skills` in your 
   platform-<platform>.md   optional
   product-current.md       optional
   split-T<n>.md            Jira-ready text for the new issues, when a Task is split with the text-only option
+  verify.md                the Story's test plan, results and acceptance verdict
   reviews/T<n>-review.md   review agent output per Task
   explainer-<topic-slug>.md  optional: an explanation saved by /devflow-explain
 ```
 
-Explanations that don't belong to a ticket are saved in `<tickets_dir>/_explainers/`, roadmap drafts in `<tickets_dir>/_roadmap/`, and backlog drafts in `<tickets_dir>/_backlog/`. The skills skip folders whose name starts with `_` when they look for tickets. The tickets folder sits outside every repo and is never pushed.
+Explanations that don't belong to a ticket are saved in `<tickets_dir>/_explainers/`, roadmap drafts in `<tickets_dir>/_roadmap/`, backlog drafts in `<tickets_dir>/_backlog/`, and release files in `<tickets_dir>/_releases/`. The skills skip folders whose name starts with `_` when they look for tickets. The tickets folder sits outside every repo and is never pushed.
 
 ## What the skills ask before doing
 
@@ -387,6 +428,7 @@ On their own, the skills only create and edit files on your laptop. Before anyth
 
 - `git commit` and `git push`, each asked separately, including a force push (`--force-with-lease` only, after a rebase);
 - creating a PR or changing its description;
+- creating or pushing a tag, or creating a GitHub release;
 - posting replies or a review on a PR, or resolving review threads (only `/devflow-pr-feedback` and `/devflow-peer-review` do this);
 - any edit to the roadmap document, wherever it lives (only `/devflow-roadmap` and `/devflow-backlog` make them);
 - any Jira or Confluence change, including through the generic Atlassian `executeWrite` and `executeDestructive` tools;
@@ -415,6 +457,8 @@ Nothing here applies outside these skills: there are no hooks or rules, and in C
 | `skills/devflow-self-review/` | Reviews a Task with parallel reviewer agents (briefs in `briefs/`), writes the report, and implements the fixes you choose |
 | `skills/devflow-pr-feedback/` | Triages PR review comments against the ticket files, and fixes or answers the ones you choose |
 | `skills/devflow-peer-review/` | Reviews a colleague's PR in a temporary worktree, reusing the review code brief |
+| `skills/devflow-verify/` | Tests a Story against its acceptance criteria and constraints, and records the verdict; `templates/verify.md` is the test plan |
+| `skills/devflow-release/` | Checks readiness, writes the release notes and the deploy and rollback checklist; `templates/release.md` holds them |
 | `skills/devflow-close/` | Checks whether a ticket is finished, and deletes or archives its local folder after asking |
 | `skills/devflow-explain/` | Explains a topic in three layers (`templates/layers.md`), with where to look in `sources.md` |
 | `skills/*/agents/openai.yaml` | Codex metadata: display name, and no implicit invocation |

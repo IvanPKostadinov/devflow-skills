@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: verify a Story"
+  short_description: "Test a Story against its acceptance criteria and record the verdict"
+
+policy:
+  allow_implicit_invocation: false

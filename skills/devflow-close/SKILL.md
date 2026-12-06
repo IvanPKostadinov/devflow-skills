@@ -52,6 +52,7 @@ Also collect, without blocking:
 - open questions still marked `Open` in the plan;
 - findings marked `Deferred` in `reviews/T<n>-review.md`;
 - a feature gate named in "Rollout and observability" that will need removing later (a separate ticket);
+- whether `verify.md` exists, and its verdict: a Story that was never verified is worth mentioning, not blocking;
 - the folder's size (`du -sh`) and number of files.
 
 ## 3. Report

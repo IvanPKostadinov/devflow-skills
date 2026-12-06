@@ -89,6 +89,19 @@ Replace every <…> placeholder, and delete these comments when done.
 - **Local:** <e.g. "`pnpm dev` in web against a local api">
 - **Test environment:** <e.g. "a preview deploy per PR; staging after merge">
 - **Manual checks:** <e.g. "log in as the seeded admin user and run through the flow">
+- **Automated end-to-end tests:** <e.g. "`pnpm e2e` in web, against the local stack", or none>
+- **Test data and accounts:** <e.g. "`pnpm db:seed` creates the test users; never use real people's data">
+
+## Release process
+
+<!-- Used by devflow-release to write the deploy and rollback checklist. It never deploys. -->
+- **Environments:** <e.g. "local → staging (auto-deployed from main) → production">
+- **Versioning and tags:** <e.g. "semver; tag `v<version>` in each repo">
+- **How to deploy:** <e.g. "the `deploy` workflow in api, run by hand with the tag">
+- **Who approves a release:** <e.g. "the product owner">
+- **App stores:** <e.g. "TestFlight and Play internal testing first, then a staged rollout", or none>
+- **Changelog:** <e.g. "CHANGELOG.md in each repo, written at release time">
+- **After a deploy:** <e.g. "watch the error rate dashboard for an hour">
 
 ## Review checks
 

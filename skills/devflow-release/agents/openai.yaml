@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: release"
+  short_description: "Check readiness, write release notes and the deploy checklist"
+
+policy:
+  allow_implicit_invocation: false
