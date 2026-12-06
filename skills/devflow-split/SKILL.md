@@ -1,14 +1,14 @@
 ---
 name: devflow-split
-description: Use when the user runs /devflow-split or $devflow-split, or devflow-plan or devflow-implement offers a split. Splits a Task with too many Steps into Tasks that merge and deploy on their own, then writes their text or, after approval, creates them in Jira.
+description: Use when the user runs /devflow-split or $devflow-split, or devflow-tech-design or devflow-implement offers a split. Splits a Task with too many Steps into Tasks that merge and deploy on their own, then writes their text or, after approval, creates them in Jira.
 disable-model-invocation: true
 ---
 
 # Split a Task into smaller Tasks
 
-First read [conventions.md](../devflow-workflow/conventions.md), in the `devflow-workflow` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format, the decisions log and the Jira rules used below.
+First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-setup` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format, the decisions log and the Jira rules used below.
 
-If that file doesn't exist, the `devflow-workflow` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-workflow` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
+If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
 The input is a plan file and a Task id, e.g. `@<tickets_dir>/PROJ-1234-.../PROJ-1234-...-story.md T2`. When another skill sends you here, use the plan and Task from that chat. If either is missing, ask.
 

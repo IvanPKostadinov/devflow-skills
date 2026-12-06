@@ -1,6 +1,6 @@
 # Peer review brief
 
-Every lens prompt starts with this part. Fill in the `<…>` parts. Then append, verbatim, the "Rules for findings" and "What to return" sections of [the review-task shared brief](../../devflow-review/briefs/shared.md), then the lens brief.
+Every lens prompt starts with this part. Fill in the `<…>` parts. Then append, verbatim, the "Rules for findings" and "What to return" sections of [the review-task shared brief](../../devflow-self-review/briefs/shared.md), then the lens brief.
 
 ---
 

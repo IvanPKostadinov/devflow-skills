@@ -1,6 +1,0 @@
-interface:
-  display_name: "devflow: PR comments"
-  short_description: "Triage and address review comments on your PR"
-
-policy:
-  allow_implicit_invocation: false

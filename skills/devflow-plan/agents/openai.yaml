@@ -1,6 +1,0 @@
-interface:
-  display_name: "devflow: plan a ticket"
-  short_description: "Check a Jira ticket and write a reviewed plan"
-
-policy:
-  allow_implicit_invocation: false

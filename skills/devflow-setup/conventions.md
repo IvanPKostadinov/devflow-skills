@@ -1,6 +1,6 @@
 # devflow ticket workflow conventions
 
-Shared by `devflow-plan`, `devflow-split`, `devflow-implement`, `devflow-review`, `devflow-pr-comments`, `devflow-peer-review`, `devflow-close` and `devflow-explain`. Read this file before acting on any of them.
+Shared by `devflow-tech-design`, `devflow-split`, `devflow-implement`, `devflow-self-review`, `devflow-pr-feedback`, `devflow-peer-review`, `devflow-close` and `devflow-explain`. Read this file before acting on any of them.
 
 ## Paths
 
@@ -31,20 +31,20 @@ The profile is a Markdown file that says how this project works: its tracker, it
 
 ## Installed skills
 
-People can install only some of these skills, and the install tool can't make any of them mandatory. A skill counts as installed when its folder sits next to this one, with a `SKILL.md` in it: `../<skill>/SKILL.md` from the `devflow-workflow` folder. Every skill needs `devflow-workflow`; each one checks for it before reading this file.
+People can install only some of these skills, and the install tool can't make any of them mandatory. A skill counts as installed when its folder sits next to this one, with a `SKILL.md` in it: `../<skill>/SKILL.md` from the `devflow-setup` folder. Every skill needs `devflow-setup`; each one checks for it before reading this file.
 
 | Skill | Also needs | Points to, when installed |
 |-------|------------|---------------------------|
-| `devflow-plan` | nothing | `devflow-split`, `devflow-implement`, `devflow-close` |
+| `devflow-tech-design` | nothing | `devflow-split`, `devflow-implement`, `devflow-close` |
 | `devflow-split` | nothing | `devflow-implement` |
-| `devflow-implement` | `devflow-plan` (its plans and its bug playbook) | `devflow-review`, `devflow-split`, `devflow-pr-comments`, `devflow-close` |
-| `devflow-review` | `devflow-plan` (it reviews a Task from a plan) | `devflow-implement` |
-| `devflow-pr-comments` | `devflow-implement` (it implements fixes the way that skill's step 4 does, and updates PR descriptions with its PR template rules) | nothing |
-| `devflow-peer-review` | `devflow-review` (its code and shared review briefs) | `devflow-pr-comments` |
-| `devflow-close` | `devflow-plan` (it reads the plans) | nothing |
-| `devflow-explain` | nothing | `devflow-plan` (for a Jira ticket without a ticket folder), `devflow-peer-review` (for a colleague's PR) |
+| `devflow-implement` | `devflow-tech-design` (its plans and its bug playbook) | `devflow-self-review`, `devflow-split`, `devflow-pr-feedback`, `devflow-close` |
+| `devflow-self-review` | `devflow-tech-design` (it reviews a Task from a plan) | `devflow-implement` |
+| `devflow-pr-feedback` | `devflow-implement` (it implements fixes the way that skill's step 4 does, and updates PR descriptions with its PR template rules) | nothing |
+| `devflow-peer-review` | `devflow-self-review` (its code and shared review briefs) | `devflow-pr-feedback` |
+| `devflow-close` | `devflow-tech-design` (it reads the plans) | nothing |
+| `devflow-explain` | nothing | `devflow-tech-design` (for a Jira ticket without a ticket folder), `devflow-peer-review` (for a colleague's PR) |
 
-- **Right after reading this file,** check every skill in the running skill's "Also needs" column. Only that row counts: a needed skill's own needs matter only when it runs. If any are missing, stop before doing anything else. Name each missing skill and what it's needed for. Give one command that installs them all, e.g. `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-plan --skill devflow-implement`, with `<agent>` being `cursor`, `claude-code` or `codex` for the agent you run in, and tell the user to start a new chat afterwards.
+- **Right after reading this file,** check every skill in the running skill's "Also needs" column. Only that row counts: a needed skill's own needs matter only when it runs. If any are missing, stop before doing anything else. Name each missing skill and what it's needed for. Give one command that installs them all, e.g. `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-tech-design --skill devflow-implement`, with `<agent>` being `cursor`, `claude-code` or `codex` for the agent you run in, and tell the user to start a new chat afterwards.
 - **Before offering, following or naming a skill** from the "Points to" column, check that it's installed. If it isn't, skip that offer or prompt and carry on. At the end, say once which skills were skipped, and give the same command to install them.
 
 ## Tools across agents
@@ -68,11 +68,11 @@ Some steps hand off to a helper skill from the user's own system, by role, when 
 
 | Role | Used by | For |
 |------|---------|-----|
-| `design-system-review` | `devflow-review`, `devflow-peer-review` | Checking changed UI files against the design system |
-| `architecture-review` | `devflow-review`, `devflow-peer-review` | Checking contract, migration or asynchronous-flow changes against the architecture |
-| `domain-docs` | `devflow-plan`, `devflow-explain` | The product's domain and architecture documentation |
-| `contracts-guide` | `devflow-plan`, `devflow-implement` | How this project changes, regenerates and syncs contracts |
-| `extra-code-review` | `devflow-review`, `devflow-peer-review` | An extra review lens the team uses |
+| `design-system-review` | `devflow-self-review`, `devflow-peer-review` | Checking changed UI files against the design system |
+| `architecture-review` | `devflow-self-review`, `devflow-peer-review` | Checking contract, migration or asynchronous-flow changes against the architecture |
+| `domain-docs` | `devflow-tech-design`, `devflow-explain` | The product's domain and architecture documentation |
+| `contracts-guide` | `devflow-tech-design`, `devflow-implement` | How this project changes, regenerates and syncs contracts |
+| `extra-code-review` | `devflow-self-review`, `devflow-peer-review` | An extra review lens the team uses |
 
 **Resolve a role** the first time a step needs it, in this order:
 1. `helper_skills` in the config, e.g. `design-system-review: acme-ui-review`, or `design-system-review: none`.
@@ -108,7 +108,7 @@ These change things outside the local files, or remove local ones, so ask with t
 - deleting or archiving a ticket folder;
 - `git commit` and `git push`, including a force push;
 - creating a PR, or changing its title or description;
-- posting a PR comment, a reply or a review, or resolving a thread. Only `devflow-pr-comments` (replies on the user's own PR) and `devflow-peer-review` (a comment-only or pending review on a colleague's PR) do this, after the user approves the exact text;
+- posting a PR comment, a reply or a review, or resolving a thread. Only `devflow-pr-feedback` (replies on the user's own PR) and `devflow-peer-review` (a comment-only or pending review on a colleague's PR) do this, after the user approves the exact text;
 - merging a PR, marking it ready for review, or a review that approves or requests changes (`gh pr merge`, `gh pr ready`, `gh pr review`). The skills never do these on their own; only when the user explicitly asks;
 - any Jira or Confluence change: creating, editing, linking, commenting, transitioning, `addGraphContext`, and any operation run through `executeWrite` or `executeDestructive`;
 - the same actions through any MCP tool, such as GitKraken's (`git_commit`, `git_commit_composer`, `git_compose_apply`, `git_push`, `pull_request_create`, `pull_request_create_review`, `issues_create`, `issues_add_comment`). Prefer `git` and `gh` in the shell.
@@ -161,7 +161,7 @@ Cursor only, and only when the config has `rename_chats: true`. A missing line, 
 
 **Format:** `<KEY>: <title> – <action>`, then ` NN` for a second chat with the same title.
 - **Key and title:** the issue the skill works on, with its Jira title. Drop a leading repo or package prefix from the title, as for the PR title. For a Task, that's the Task's own key, not its Story's.
-- **Action**, per skill: `Plan` (`devflow-plan`), `Split` (`devflow-split`), `Implement` (`devflow-implement`), `Review` (`devflow-review`), `PR comments` (`devflow-pr-comments`), `Peer review` (`devflow-peer-review`), `Close` (`devflow-close`), `Explain` (`devflow-explain`).
+- **Action**, per skill: `Tech design` (`devflow-tech-design`), `Split` (`devflow-split`), `Implement` (`devflow-implement`), `Self-review` (`devflow-self-review`), `PR feedback` (`devflow-pr-feedback`), `Peer review` (`devflow-peer-review`), `Close` (`devflow-close`), `Explain` (`devflow-explain`).
 - **Number:** search the chats with `SearchConversations` for the key (`limit: 100`). The search also matches message text, so keep only titles that are exactly the base title, or the base title, a space and two digits. None: use the base title. Otherwise add the highest number plus one, as two digits; the plain base title counts as `01`, so the second chat gets ` 02`. If the search fails, use the base title.
 - **Length:** at most 200 characters. Shorten the Jira title at a word boundary, never the key, the action or the number.
 
@@ -208,7 +208,7 @@ Ask only when the answer changes what gets built or how. Look things up in code,
 
 ```markdown
 ## D<n>: <short question>
-- **Asked:** YYYY-MM-DD, during <Planning | Plan review | Split T<n> | T<n> S<n> | Review T<n> | PR comments T<n>>
+- **Asked:** YYYY-MM-DD, during <Tech design | Plan review | Split T<n> | T<n> S<n> | Self-review T<n> | PR feedback T<n>>
 - **Question:** <full question>
 - **Options:** <A> (Recommended) · <B> · <C>
 - **Answer:** <chosen option or free-text answer>
@@ -218,7 +218,7 @@ Ask only when the answer changes what gets built or how. Look things up in code,
 
 ## Models
 
-The skills name a tier, never a model, because model names and prices change every few months. The current models are listed only here, and the "Check the model tiers" mode of `devflow-workflow` keeps them current.
+The skills name a tier, never a model, because model names and prices change every few months. The current models are listed only here, and the "Check the model tiers" mode of `devflow-setup` keeps them current.
 
 **Tiers changed:** 2026-11-30: first version of the tiers.
 
@@ -267,9 +267,9 @@ subagent_models:
 
 - The user chose these models for subagents: pass the tier's slug as the subagent's `model`, where your subagent tool takes one. The review model is for the plan review and the code lens; without a `review` entry, use `deep`.
 - Without `subagent_models` for your agent, or without an entry for the tier, launch the subagent without a model, so it runs on yours.
-- If a slug isn't in your list of available subagent models, launch without a model, and say once at the end which entry to update with `devflow-workflow`.
+- If a slug isn't in your list of available subagent models, launch without a model, and say once at the end which entry to update with `devflow-setup`.
 
-**When the tiers change.** Right after reading the profile, compare `tiers_reviewed` in the config with the "Tiers changed" date above. Skip this in subagents, and when the running skill is `devflow-workflow` itself.
+**When the tiers change.** Right after reading the profile, compare `tiers_reviewed` in the config with the "Tiers changed" date above. Skip this in subagents, and when the running skill is `devflow-setup` itself.
 - If `tiers_reviewed` is missing or older, say so in one line, naming the "Tiers changed" date and what changed. Then ask once with the question tool, before the skill's own work:
   - `Update my subagent models now (Recommended)`: run the "Choose the subagent models" step of the setup in [SKILL.md](SKILL.md), then continue with the original request;
   - `Not now`: continue, and ask again in the next chat;
@@ -281,7 +281,7 @@ subagent_models:
 ## Git rules
 
 - Never commit, push, or open a PR without asking first, and ask separately for each (see "Actions that need approval", including its one exception for the scheduled model-tier check).
-- Never merge a PR, mark it ready for review, or approve or request changes, unless the user explicitly asks. Only `devflow-pr-comments` and `devflow-peer-review` post on a PR, with the text the user approved.
+- Never merge a PR, mark it ready for review, or approve or request changes, unless the user explicitly asks. Only `devflow-pr-feedback` and `devflow-peer-review` post on a PR, with the text the user approved.
 - Branch from the repo's default branch (see "Code host") after `git fetch`.
 - A Task that touches several repos uses the same branch name in each, and gets its own commits in each repo.
 - A repo's changes go into one commit, or into several when that helps review (by Step or by concern). Every commit must build on its own.

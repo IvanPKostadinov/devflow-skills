@@ -1,14 +1,14 @@
 ---
-name: devflow-pr-comments
-description: Use when the user runs /devflow-pr-comments or $devflow-pr-comments with a PR link, or a plan file and Task id. Triages review comments against the plan and the code, proposes fixes, replies or push-backs, implements the chosen fixes, and asks before committing, pushing, replying or resolving.
+name: devflow-pr-feedback
+description: Use when the user runs /devflow-pr-feedback or $devflow-pr-feedback with a PR link, or a plan file and Task id. Triages review comments against the plan and the code, proposes fixes, replies or push-backs, implements the chosen fixes, and asks before committing, pushing, replying or resolving.
 disable-model-invocation: true
 ---
 
-# Address PR review comments
+# Address PR feedback
 
-First read [conventions.md](../devflow-workflow/conventions.md), in the `devflow-workflow` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format, the decisions log, the git rules and the actions that need approval.
+First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-setup` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format, the decisions log, the git rules and the actions that need approval.
 
-If that file doesn't exist, the `devflow-workflow` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-workflow` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
+If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
 The input is one of:
 - a PR URL, or a number with its repo (`api#123`);
@@ -36,7 +36,7 @@ Track progress with this checklist:
 2. From the ticket folder, read the plan (the Task's Outcome, Steps, progress notes, and the Key decisions), `decisions.md`, `ticket-snapshot.md`, and `reviews/T<n>-review.md` if it exists.
 3. Read the `AGENTS.md` of the PR's repo, and of the packages the PR changes.
 4. **No ticket folder, not even in the archive:** fetch the Jira issue with `getJiraIssue` if there's a key, and tell the user the triage can't check comments against the plan or the decisions; it will rely on the Jira issue and the PR description instead.
-5. If there's a key, rename the chat as "Chat title" in the conventions describes, with the action `PR comments`. Take the title from the plan's Task, or from the Jira issue.
+5. If there's a key, rename the chat as "Chat title" in the conventions describes, with the action `PR feedback`. Take the title from the plan's Task, or from the Jira issue.
 
 ## 2. Read the PR, read-only
 
@@ -105,7 +105,7 @@ Then ask with the question tool, one question per thread. Each question names th
 - **Decision:** one option per choice, the recommended first, plus `Ask the reviewer`.
 - **Out of scope:** `Reply and note the follow-up (Recommended)`, `Fix it in this PR`, `Skip`.
 
-These choices approve the fix scope and the reply wording only. Committing, pushing, posting and description changes are asked in step 8. Log Decision, Push back and Out of scope answers in `decisions.md` (`during PR comments T<n>`). For an out-of-scope follow-up, write the Jira-ready text in the chat; create it in Jira only if the user asks.
+These choices approve the fix scope and the reply wording only. Committing, pushing, posting and description changes are asked in step 8. Log Decision, Push back and Out of scope answers in `decisions.md` (`during PR feedback T<n>`). For an out-of-scope follow-up, write the Jira-ready text in the chat; create it in Jira only if the user asks.
 
 ## 5. Check the branch before changing anything
 

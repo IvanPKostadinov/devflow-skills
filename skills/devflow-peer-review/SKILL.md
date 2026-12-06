@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 # Review a colleague's PR
 
-First read [conventions.md](../devflow-workflow/conventions.md), in the `devflow-workflow` skill folder next to this one. It explains where to read `<workspace_root>` and the profile from, and defines the question format and the actions that need approval.
+First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-setup` skill folder next to this one. It explains where to read `<workspace_root>` and the profile from, and defines the question format and the actions that need approval.
 
-If that file doesn't exist, the `devflow-workflow` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-workflow` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
+If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
 The input is a PR URL, or a number with its repo (`web#123`). If it's missing, ask. Take `<owner>` and `<repo>` from the URL, or from the repo's remote (see "Code host" in the conventions). This skill needs `gh`; if `gh auth status` fails, say so and stop.
 
-For your own work, use `devflow-review` before the PR, and `devflow-pr-comments` to answer comments on your PR.
+For your own work, use `devflow-self-review` before the PR, and `devflow-pr-feedback` to answer comments on your PR.
 
 Track progress with this checklist:
 
@@ -38,7 +38,7 @@ Change nothing in this step.
    ```
 
 2. CI: `gh pr checks <number> -R <owner>/<repo>`.
-3. **Your own PR:** if the author is you (`gh api user --jq .login`), stop and point to `devflow-review` and `devflow-pr-comments`.
+3. **Your own PR:** if the author is you (`gh api user --jq .login`), stop and point to `devflow-self-review` and `devflow-pr-feedback`.
 4. **Re-review:** if you already reviewed this PR, take the commit of your latest review (`reviews[].commit.oid`) and ask: `Review only the commits since my last review (Recommended)` or `Review the whole PR again`.
 5. **Jira:** take the key from the title or the branch. Never guess one. Fetch the issue and its parent Story with `getJiraIssue` (`view: "evidence"`). No key, or Jira isn't reachable: say so; the requirements lens then checks the PR description only. With a key, rename the chat as "Chat title" in the conventions describes, with the action `Peer review`. Take the title from the Jira issue, or from the PR title when Jira isn't reachable.
 6. **Points already made:** list the open points from unresolved threads and from other reviewers' comments and review bodies, with their file and line. Reviewers won't repeat them.
@@ -63,12 +63,12 @@ git -C <workspace_root>/<repo> worktree add --detach "$dir" FETCH_HEAD
 | Lens | Runs when | Brief |
 |------|-----------|-------|
 | **Requirements**: Jira and the PR description | Always | [briefs/peer.md](briefs/peer.md) + the shared rules + [briefs/requirements.md](briefs/requirements.md) |
-| **Code**: correctness, regressions, tests, repo rules | Always | [briefs/peer.md](briefs/peer.md) + the shared rules + [the review-task code brief](../devflow-review/briefs/code.md) |
+| **Code**: correctness, regressions, tests, repo rules | Always | [briefs/peer.md](briefs/peer.md) + the shared rules + [the review-task code brief](../devflow-self-review/briefs/code.md) |
 | **Design system** | The diff changes UI files | The helper skill for the `design-system-review` role, in review mode |
 | **Architecture** | The diff changes contracts, migrations, jobs, queues or event streams | The helper skill for the `architecture-review` role |
 | **Extra** | A skill resolves for the role | The helper skill for the `extra-code-review` role |
 
-"The shared rules" are the "Rules for findings" and "What to return" sections of [the review-task shared brief](../devflow-review/briefs/shared.md). Resolve the helper-skill lenses as "Helper skills" in the conventions describes; a lens whose role doesn't resolve is skipped and named in the coverage. Add the profile's *Review checks* to the code lens's brief.
+"The shared rules" are the "Rules for findings" and "What to return" sections of [the review-task shared brief](../devflow-self-review/briefs/shared.md). Resolve the helper-skill lenses as "Helper skills" in the conventions describes; a lens whose role doesn't resolve is skipped and named in the coverage. Add the profile's *Review checks* to the code lens's brief.
 
 ## 4. Run the reviewers in parallel
 
@@ -82,7 +82,7 @@ Don't pass your own opinion of the PR, and don't share one lens's output with an
 
 1. **Verify each finding** in the worktree, and drop the wrong ones. Drop findings already raised by someone else. Don't add findings of your own.
 2. **Merge duplicates** that describe the same problem at the same place.
-3. **Overall verdict**, as in [the review skill](../devflow-review/SKILL.md) step 4: `needs redesign`, `needs improvement`, `incomplete` or `pass`.
+3. **Overall verdict**, as in [the review skill](../devflow-self-review/SKILL.md) step 4: `needs redesign`, `needs improvement`, `incomplete` or `pass`.
 4. **Draft one comment per finding,** written to the author: kind, specific, with the reason and a suggested fix. Start it with a tag:
 
    | Finding | Tag |

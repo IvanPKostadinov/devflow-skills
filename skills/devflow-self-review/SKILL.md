@@ -1,14 +1,14 @@
 ---
-name: devflow-review
-description: Use when the user runs /devflow-review or $devflow-review with a plan file and a Task id, or devflow-implement offers a review. Runs independent reviewer agents (requirements, code, and helper-skill lenses), writes a report, and implements the findings the user picks.
+name: devflow-self-review
+description: Use when the user runs /devflow-self-review or $devflow-self-review with a plan file and a Task id, or devflow-implement offers a review. Runs independent reviewer agents (requirements, code, and helper-skill lenses), writes a report, and implements the findings the user picks.
 disable-model-invocation: true
 ---
 
-# Review a Task
+# Self-review a Task
 
-First read [conventions.md](../devflow-workflow/conventions.md), in the `devflow-workflow` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the question format, the decisions log, the git rules and the helper skills used below.
+First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-setup` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the question format, the decisions log, the git rules and the helper skills used below.
 
-If that file doesn't exist, the `devflow-workflow` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-workflow` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
+If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
 The input is a plan file and a Task id, e.g. `@<tickets_dir>/PROJ-1234-.../PROJ-1234-...-story.md T2`. When `devflow-implement` sends you here, use its plan and Task, and go back to its commit step when done. If either is missing, ask.
 
@@ -30,7 +30,7 @@ Track progress with this checklist:
 ## 1. Pin the review target
 
 1. Read the plan, `ticket-snapshot.md` and `decisions.md` from the ticket folder.
-2. Fetch the Task's Jira issue now with `getJiraIssue` (`view: "evidence"`), plus its parent Story if it has one. Note any differences from `ticket-snapshot.md` (changed description, acceptance criteria, status), because the plan was written from that snapshot. If Jira isn't reachable, use `ticket-snapshot.md` and say so. Then rename the chat with the Task's key, as "Chat title" in the conventions describes, with the action `Review`.
+2. Fetch the Task's Jira issue now with `getJiraIssue` (`view: "evidence"`), plus its parent Story if it has one. Note any differences from `ticket-snapshot.md` (changed description, acceptance criteria, status), because the plan was written from that snapshot. If Jira isn't reachable, use `ticket-snapshot.md` and say so. Then rename the chat with the Task's key, as "Chat title" in the conventions describes, with the action `Self-review`.
 3. For each repo in the Task, pin exactly what will be reviewed:
    - the base: `git merge-base origin/<default> HEAD`, with the default branch from "Code host" in the conventions;
    - the head: `git rev-parse HEAD`, plus the uncommitted and untracked changes on top of it;
@@ -90,7 +90,7 @@ Then ask with the question tool, using multi-select:
 - `All Must fix and Should fix findings`;
 - `None for now`.
 
-If the plan doesn't match Jira, ask a separate question: `Update the plan to match Jira (Recommended)`, `Keep the plan; Jira is out of date`, `Let a research agent investigate first`. Log the answer in `decisions.md` (`during Review T<n>`). Never edit Jira from this skill.
+If the plan doesn't match Jira, ask a separate question: `Update the plan to match Jira (Recommended)`, `Keep the plan; Jira is out of date`, `Let a research agent investigate first`. Log the answer in `decisions.md` (`during Self-review T<n>`). Never edit Jira from this skill.
 
 If a lens says `needs redesign`, recommend going back to planning for this Task instead of patching it.
 

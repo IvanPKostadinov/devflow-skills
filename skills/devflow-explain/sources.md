@@ -8,7 +8,7 @@ Starting points for the investigation in step 3. Repo names mean folders under `
 
 ## Repos by role
 
-Take the repos and what each one does from the profile's *Repos by role*. Without a profile, list the git repos in `<workspace_root>` and read the first lines of each README to tell the frontend, the backend services, the shared packages and the infrastructure apart. If `devflow-plan` is installed, `../devflow-plan/contracts.md` says what counts as a contract; the profile's *After a contract change* says how this project syncs types.
+Take the repos and what each one does from the profile's *Repos by role*. Without a profile, list the git repos in `<workspace_root>` and read the first lines of each README to tell the frontend, the backend services, the shared packages and the infrastructure apart. If `devflow-tech-design` is installed, `../devflow-tech-design/contracts.md` says what counts as a contract; the profile's *After a contract change* says how this project syncs types.
 
 When the flow crosses into a repo that isn't cloned under `<workspace_root>`, say so and explain that hop from its API spec or docs.
 

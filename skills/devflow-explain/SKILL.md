@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Explain a topic
 
-First read [conventions.md](../devflow-workflow/conventions.md), in the `devflow-workflow` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format and the writing style.
+First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-setup` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format and the writing style.
 
-If that file doesn't exist, the `devflow-workflow` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-workflow` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
+If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
 This skill only reads. It never edits the workspace repos, checks out branches, or changes git, PRs, Jira or Confluence. The one exception is `git fetch`, which only updates remote refs. The only files it writes are the saved explanation in step 8 and its link in the ticket's plan, and only after the user agrees to save.
 
@@ -161,7 +161,7 @@ Then suggest where to go deeper, in three groups of 3 to 5 topics each. Make eac
 List them in the chat, then ask one multi-select question with the same topics, plus `None, I'm done`. For each picked topic, start again at step 1 with that topic, reusing what's already known, and begin at Layer 1. When several are picked, go through them one at a time and say which is next.
 
 When it fits, add a next step from another skill, only if it's installed (check as `conventions.md` describes):
-- a Jira ticket without a ticket folder: `devflow-plan <KEY>` to plan it;
+- a Jira ticket without a ticket folder: `devflow-tech-design <KEY>` to plan it;
 - someone else's PR: `devflow-peer-review <PR URL>` to review it.
 
 ## 8. Offer to save, and wrap up
