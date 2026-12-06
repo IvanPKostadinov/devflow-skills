@@ -1,6 +1,6 @@
 # devflow-skills
 
-Agent skills for the stages of software development: the technical design of a Jira ticket, splitting it, implementing it Task by Task, reviewing your own work, answering PR feedback, reviewing colleagues' PRs, explaining code, and cleaning up. They work in any project and in Cursor, Claude Code and Codex.
+Agent skills for the stages of software development: planning the roadmap, turning it into a Jira backlog, the technical design of a Jira ticket, splitting it, implementing it Task by Task, reviewing your own work, answering PR feedback, reviewing colleagues' PRs, explaining code, and cleaning up. They work in any project and in Cursor, Claude Code and Codex.
 
 Everything stays on your laptop: the skills live in your agent's skills folder, and the ticket files live in a separate local-only folder that you choose. What's specific to your project (its repos, commands, release files, review checks and the platforms it integrates with) goes in a profile, which the setup generates from your repos.
 
@@ -27,6 +27,7 @@ Pick the agents you use: `-a cursor`, `-a codex` and `-a claude-code` can be com
 | Set | Add |
 |-----|-----|
 | Everything | `--skill '*'` |
+| Plan the roadmap and the backlog | `--skill devflow-setup --skill devflow-roadmap --skill devflow-backlog` |
 | Design and implement tickets | `--skill devflow-setup --skill devflow-tech-design --skill devflow-implement` |
 | Review colleagues' PRs | `--skill devflow-setup --skill devflow-self-review --skill devflow-peer-review` |
 
@@ -126,6 +127,8 @@ A profile says how your project works, so the skills don't have to guess. It's a
 | Section | Used when |
 |---------|-----------|
 | Tracker | Fetching tickets and building links: the Jira site and project keys |
+| Roadmap | Where the roadmap document lives (a Google Doc, a Confluence page or a markdown file), and who approves changes to it |
+| Backlog | Creating Jira issues: the issue type hierarchy, required fields, labels, estimates, priorities and the Definition of Ready |
 | Code host | PRs, CI and comments: the GitHub owners and PR template |
 | Workspace | The setup finds the workspace; the skills name the product |
 | Repos by role | Planning, explaining and reviewing: which repo does what |
@@ -145,7 +148,7 @@ A profile says how your project works, so the skills don't have to guess. It's a
 
 ### Chat titles
 
-Cursor only. With `rename_chats: true`, each skill renames its chat once it knows the Jira key: `<KEY>: <Jira title> – <action>`, without a repo prefix such as `api: ` in the title. The action is the skill's: `Tech design`, `Split`, `Implement`, `Self-review`, `PR feedback`, `Peer review`, `Close` or `Explain`. A second chat with the same title gets ` 02`, then ` 03`, and so on.
+Cursor only. With `rename_chats: true`, each skill renames its chat once it knows the Jira key: `<KEY>: <Jira title> – <action>`, without a repo prefix such as `api: ` in the title. The action is the skill's: `Backlog`, `Tech design`, `Split`, `Implement`, `Self-review`, `PR feedback`, `Peer review`, `Close` or `Explain`. A second chat with the same title gets ` 02`, then ` 03`, and so on.
 
 ```
 PROJ-1241: Skip empty order IDs in the export – Implement
@@ -160,7 +163,9 @@ A chat is renamed only once, so a review started from a task chat keeps the `Imp
 
 ```mermaid
 flowchart LR
-    A["Jira link or key"] --> B["Story chat: /devflow-tech-design"]
+    R["/devflow-roadmap: the roadmap document"] --> K["/devflow-backlog: Epic, Stories, Sub-tasks for the next wave"]
+    K --> A["Jira Story key"]
+    A --> B["Story chat: /devflow-tech-design"]
     B --> C["tickets_dir/KEY-slug/ plan, ticket-snapshot.md, decisions.md, optional docs"]
     C -.->|"Task too large"| S["/devflow-split"]
     S -.-> C
@@ -171,11 +176,13 @@ flowchart LR
     P -.->|"All PRs merged, Jira done"| G["/devflow-close"]
 ```
 
-1. **Story chat.** Plan the whole Jira ticket in one chat with `/devflow-tech-design`. A Story with child issues becomes one Task per child. A Story or Task without children becomes a single Task.
-2. **Task chats.** For each Task, open a new chat, pick the model the plan recommends for it, and paste the prompt from the plan's "Starting a task chat" section. The plan file carries the context between chats.
-3. **Questions.** Whenever a skill needs a decision, it asks as multiple choice with the recommended answer first: with Cursor's or Claude Code's question tool, or as numbered options in Codex. Whatever the question is about (a commit's files and message, a PR draft, a split preview) is written in the chat first, and the question repeats the key details. For questions about requirements or design, the last option lets a research agent investigate first. Every answer is logged in the ticket's `decisions.md`, with who answered.
-4. **Review comments.** When reviewers comment on a PR, `/devflow-pr-feedback` triages the comments against the plan and decisions, and fixes or answers them after asking.
-5. **Closing.** Once every PR is merged and the Jira issues are done, `/devflow-close` deletes or archives the ticket folder, after asking.
+1. **Roadmap.** `/devflow-roadmap` writes the project plan, for people: goals, milestones, roadmap items, risks and product decisions, each with a stable ID such as `M5.2`. It lives where your team keeps documents: a Google Doc, a Confluence page or a markdown file.
+2. **Backlog.** `/devflow-backlog M5` turns a milestone into an Epic with one Story per roadmap item, each with testable acceptance criteria, and Sub-tasks for the Stories the team builds next. It writes the Jira keys back into the roadmap. `/devflow-backlog refine` adds the Sub-tasks for the next wave, and `/devflow-backlog sync` fixes differences after the plan changes.
+3. **Story chat.** Plan the whole Jira ticket in one chat with `/devflow-tech-design`. A Story with child issues becomes one Task per child. A Story or Task without children becomes a single Task.
+4. **Task chats.** For each Task, open a new chat, pick the model the plan recommends for it, and paste the prompt from the plan's "Starting a task chat" section. The plan file carries the context between chats.
+5. **Questions.** Whenever a skill needs a decision, it asks as multiple choice with the recommended answer first: with Cursor's or Claude Code's question tool, or as numbered options in Codex. Whatever the question is about (a commit's files and message, a PR draft, a split preview) is written in the chat first, and the question repeats the key details. For questions about requirements or design, the last option lets a research agent investigate first. Every answer is logged in the ticket's `decisions.md`, with who answered and its level: Product decisions belong in the roadmap (`/devflow-roadmap decisions <KEY>` adds them), Code decisions in the repo, and Ticket decisions stay with the ticket.
+6. **Review comments.** When reviewers comment on a PR, `/devflow-pr-feedback` triages the comments against the plan and decisions, and fixes or answers them after asking.
+7. **Closing.** Once every PR is merged and the Jira issues are done, `/devflow-close` deletes or archives the ticket folder, after asking.
 
 Outside your own tickets, `/devflow-peer-review` reviews a colleague's PR and drafts inline comments for you to approve. At any point, `/devflow-explain` explains a ticket, a PR or any part of the codebase, from a short summary down to a full walk-through.
 
@@ -202,6 +209,47 @@ The skills name a model tier, not a model, so only the table in `conventions.md`
 ### `/devflow-setup`: set up or change the configuration
 
 Shows your config and lets you change the workspace, the tickets folder, the profile, the subagent models and the helper skills, and turn [chat titles](#chat-titles) on or off. It runs automatically the first time another skill finds no config. Its `Check the model tiers` option compares the tiers table with the current models (see [Choosing a model](#choosing-a-model)). Its folder holds `conventions.md`, the rules all the skills share, and `profile-template.md`.
+
+### `/devflow-roadmap`: plan the project
+
+```
+/devflow-roadmap create
+/devflow-roadmap import docs/IMPLEMENTATION-PLAN.md SPEC.md
+/devflow-roadmap change drop CSV import from M5
+/devflow-roadmap decisions PROJ-1234
+/devflow-roadmap status
+```
+
+The planning step: why the product is built, what goes in, and in which order. It never changes Jira.
+
+- **Create or import:** drafts the roadmap from your answers or from existing docs, using `templates/roadmap.md`: goals with a measure, scope, constraints (NFRs), milestones with an outcome, roadmap items small enough to be one Story, risks, and product decisions. Work that's done stays, marked `Done`. It asks what the sources leave open, has a separate reviewer agent check the draft against the sources, then creates the document after you approve. It never edits the docs it imported.
+- **Change:** shows the edits (before → after), the Jira issues the change affects and its knock-on effects, then applies it, or adds it to "Proposed changes" for the document's owner. IDs never change: a dropped item stays with Status `Dropped`, a moved one points to its new ID. It records the product decision and hands the Jira side to `/devflow-backlog sync`.
+- **Decisions:** adds the product decisions from a ticket's `decisions.md` to the roadmap, and marks them as added.
+- **Status:** compares each milestone with its Epic and Stories in Jira, and offers to bring the statuses up to date.
+
+Recommended model: Deep for create, Balanced for the rest.
+
+### `/devflow-backlog`: turn the roadmap into Jira issues
+
+```
+/devflow-backlog M5
+/devflow-backlog refine PROJ-1240 PROJ-1241
+/devflow-backlog sync M5
+/devflow-backlog intake <bug report or feedback>
+```
+
+The requirements step, and the breakdown into Tasks. It works wave by wave: the Epic and all its Stories at once, but Sub-tasks only for the Stories the team builds next, since Sub-tasks written months ahead go stale.
+
+1. Reads the milestone, its goals, constraints and decisions from the roadmap, the profile's *Backlog*, the Jira project's issue types, and what's in Jira already. Without a roadmap, it takes a pasted list of capabilities.
+2. Checks the code and Jira lightly: what's built already, and what's already covered by an issue.
+3. Drafts the Epic and one Story per roadmap item, with numbered acceptance criteria that cover the error, empty and edge states and the constraints that apply, and checks each Story against the Definition of Ready.
+4. Asks the open questions, and which Stories to refine now. For those, it drafts Sub-tasks: each one can merge and deploy on its own, includes its tests, and names the acceptance criteria it delivers. Never a coding phase or a "tests" Sub-task.
+5. A separate reviewer agent checks the draft. Then it shows every Jira change and roadmap edit, and creates them only after you approve, or gives you the text instead.
+6. Ends with a `/devflow-tech-design <KEY>` prompt for each Story that's ready.
+
+`sync` compares the roadmap with Jira after the plan changes: Stories to create, move, re-scope or close (never delete), and statuses to update. `intake` turns a bug report or feedback into one issue, after checking for duplicates; a new capability goes to `/devflow-roadmap change` first.
+
+Its draft and its questions are kept in `<tickets_dir>/_backlog/<M5 or KEY>-<slug>/`. Recommended model: Deep for a milestone and refine, Balanced for sync and intake.
 
 ### `/devflow-tech-design`: design and plan a ticket
 
@@ -329,7 +377,7 @@ A role is resolved the first time a step needs it: from `helper_skills` in your 
   explainer-<topic-slug>.md  optional: an explanation saved by /devflow-explain
 ```
 
-Explanations that don't belong to a ticket are saved in `<tickets_dir>/_explainers/`. The tickets folder sits outside every repo and is never pushed.
+Explanations that don't belong to a ticket are saved in `<tickets_dir>/_explainers/`, roadmap drafts in `<tickets_dir>/_roadmap/`, and backlog drafts in `<tickets_dir>/_backlog/`. The skills skip folders whose name starts with `_` when they look for tickets. The tickets folder sits outside every repo and is never pushed.
 
 ## What the skills ask before doing
 
@@ -338,6 +386,7 @@ On their own, the skills only create and edit files on your laptop. Before anyth
 - `git commit` and `git push`, each asked separately, including a force push (`--force-with-lease` only, after a rebase);
 - creating a PR or changing its description;
 - posting replies or a review on a PR, or resolving review threads (only `/devflow-pr-feedback` and `/devflow-peer-review` do this);
+- any edit to the roadmap document, wherever it lives (only `/devflow-roadmap` and `/devflow-backlog` make them);
 - any Jira or Confluence change, including through the generic Atlassian `executeWrite` and `executeDestructive` tools;
 - the same actions through any MCP tool, such as GitKraken's;
 - deleting or archiving a ticket folder.
@@ -351,6 +400,8 @@ Nothing here applies outside these skills: there are no hooks or rules, and in C
 | Path | Purpose |
 |------|---------|
 | `skills/devflow-setup/` | The setup and the model-tier check (`SKILL.md`), the rules all skills share (`conventions.md`), and the profile template (`profile-template.md`) |
+| `skills/devflow-roadmap/` | Creates, changes and checks the roadmap document; `templates/roadmap.md` is its structure, and `roadmap-reviewer-brief.md` the brief for the agent that reviews a new draft |
+| `skills/devflow-backlog/` | Turns the roadmap into Jira Epics, Stories and Sub-tasks, syncs them, and takes in bugs; `templates/issues.md` holds the issue text, `templates/backlog.md` the local draft, and `backlog-reviewer-brief.md` the reviewer's brief |
 | `skills/devflow-tech-design/` | The technical design skill and its templates, including `templates/ticket-review.md` for the ticket check |
 | `skills/devflow-tech-design/playbooks/` | How to investigate and plan each kind of work: `new-feature.md`, `change.md`, `bug.md` |
 | `skills/devflow-tech-design/plan-reviewer-brief.md` | The brief for the agent that reviews the plan before handoff |

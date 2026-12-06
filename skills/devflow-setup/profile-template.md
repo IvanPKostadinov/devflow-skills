@@ -19,6 +19,25 @@ Replace every <…> placeholder, and delete these comments when done.
 - **Project keys:** <PROJ, OPS>
 - **Notes:** <e.g. "Stories hold the acceptance criteria; Tasks under them hold the implementation notes">
 
+## Roadmap
+
+<!-- Used by devflow-roadmap and devflow-backlog: where the project plan lives. See "Roadmap document" in conventions.md. -->
+- **Document:** <a Google Doc or Confluence page URL, or a markdown file path; or none>
+- **Folder for a new one:** <a Google Drive folder or Confluence space URL, or a directory; or none>
+- **Owner:** <who approves changes to the plan, e.g. "the product owner">
+
+## Backlog
+
+<!-- Used by devflow-backlog when it creates Jira issues. Without this section, it uses "Jira hierarchy" in conventions.md. -->
+- **Hierarchy:** <e.g. "Epic → Story → Sub-task", with this project's issue type names>
+- **Bugs:** <e.g. "Bug, under the Epic it belongs to, or none">
+- **Technical work:** <e.g. "Task, under the Epic it serves">
+- **Required fields:** <e.g. "component; fix version for Stories">
+- **Labels:** <labels every created issue gets, or none>
+- **Estimates:** <e.g. "story points on Stories, set by the team in refinement; leave blank">
+- **Priorities:** <e.g. "Highest, High, Medium, Low; Medium by default">
+- **Definition of Ready:** <the team's list, or "the default in conventions.md">
+
 ## Code host
 
 <!-- Used for PRs, CI checks and comments. The skills use GitHub through `gh`. -->

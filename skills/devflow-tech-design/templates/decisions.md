@@ -9,3 +9,4 @@ Every question asked while planning, implementing or reviewing this ticket, and 
 - **Answer:** <chosen option or free-text answer>
 - **Answered by:** User
 - **Why:** <one or two sentences>
+- **Level:** <Product | Code | Ticket>

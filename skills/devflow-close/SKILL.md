@@ -14,7 +14,7 @@ If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and
 
 The input is one of:
 - a Jira key or URL, a ticket folder or a plan file: check that ticket;
-- nothing: check every `<KEY>-<slug>/` folder directly under `<tickets_dir>`, skipping `_archive/` and `_explainers/`.
+- nothing: check every `<KEY>-<slug>/` folder directly under `<tickets_dir>`, skipping folders whose name starts with `_` (`_archive/`, `_explainers/`, `_roadmap/`, `_backlog/`).
 
 Track progress with this checklist:
 

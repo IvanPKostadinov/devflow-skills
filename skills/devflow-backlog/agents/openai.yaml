@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: backlog"
+  short_description: "Turn the roadmap into Jira Epics, Stories and Sub-tasks"
+
+policy:
+  allow_implicit_invocation: false

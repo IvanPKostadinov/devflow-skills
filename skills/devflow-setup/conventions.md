@@ -1,6 +1,6 @@
 # devflow ticket workflow conventions
 
-Shared by `devflow-tech-design`, `devflow-split`, `devflow-implement`, `devflow-self-review`, `devflow-pr-feedback`, `devflow-peer-review`, `devflow-close` and `devflow-explain`. Read this file before acting on any of them.
+Shared by `devflow-roadmap`, `devflow-backlog`, `devflow-tech-design`, `devflow-split`, `devflow-implement`, `devflow-self-review`, `devflow-pr-feedback`, `devflow-peer-review`, `devflow-close` and `devflow-explain`. Read this file before acting on any of them.
 
 ## Paths
 
@@ -35,6 +35,8 @@ People can install only some of these skills, and the install tool can't make an
 
 | Skill | Also needs | Points to, when installed |
 |-------|------------|---------------------------|
+| `devflow-roadmap` | nothing | `devflow-backlog` |
+| `devflow-backlog` | nothing | `devflow-roadmap`, `devflow-tech-design` |
 | `devflow-tech-design` | nothing | `devflow-split`, `devflow-implement`, `devflow-close` |
 | `devflow-split` | nothing | `devflow-implement` |
 | `devflow-implement` | `devflow-tech-design` (its plans and its bug playbook) | `devflow-self-review`, `devflow-split`, `devflow-pr-feedback`, `devflow-close` |
@@ -90,7 +92,40 @@ Some steps hand off to a helper skill from the user's own system, by role, when 
 - **Site:** `jira_site` in the config, otherwise the profile's *Tracker* section. Find its cloudId once per chat with `getAccessibleAtlassianResources`, matching the site's URL. Below, `<jira_site>` is the site's URL without a trailing `/`.
 - **Tools** (Atlassian MCP): `getJiraIssue` (use `view: "evidence"`), `searchJiraIssuesUsingJql`, `listJiraIssueComments`, `getConfluenceContent`.
 - If the Atlassian MCP isn't available or needs authentication, offer to run its `mcp_auth` where that exists; otherwise ask the user to paste the ticket.
-- Never create, edit, link, comment on or transition Jira issues, or create or edit Confluence pages, unless the user explicitly asks. `devflow-split` counts as asking only after the user approves its preview. See "Actions that need approval" below.
+- Never create, edit, link, comment on or transition Jira issues, or create or edit Confluence pages, unless the user explicitly asks. `devflow-split` and `devflow-backlog` count as asking only after the user approves their preview, and only for the changes it lists. See "Actions that need approval" below.
+
+## Jira hierarchy
+
+The issue types and rules for creating issues come from the profile's *Backlog*. Without it, use these defaults, after checking the names exist in the project (`listJiraProjectIssueTypesMetadata` through `executeRead`):
+
+- **Hierarchy:** Epic (a milestone) → Story (a roadmap item) → Sub-task (an independently shippable change). Bugs sit under the Epic they belong to, or none.
+- **Definition of Ready** for a Story:
+  - it says who it's for and why;
+  - its acceptance criteria are numbered, testable without reading the code, and cover the error, empty and edge states;
+  - the constraints that apply to it are among its acceptance criteria;
+  - its dependencies are known and linked;
+  - a Story with UI links its design, or says none is needed;
+  - no open question blocks it;
+  - once refined, it has 1 to 5 Sub-tasks that together deliver every acceptance criterion.
+
+## Roadmap document
+
+The project plan that `devflow-roadmap` maintains and `devflow-backlog` reads: goals, scope, constraints, milestones, roadmap items, risks and product decisions. Its structure is [the roadmap template](../devflow-roadmap/templates/roadmap.md).
+
+- **Where:** a link in the user's request, otherwise the profile's *Roadmap*: a Google Doc, a Confluence page or a markdown file. No roadmap is fine: the skills that read it say what they do without one.
+- **IDs** never change and are never reused: `G<n>` goals, `NFR<n>` constraints, `M<n>` milestones, `M<n>.<m>` roadmap items, `R<n>` risks, `PD<n>` product decisions. A dropped or moved item keeps its row, with its status. Every Epic and Story made from the roadmap starts its description with `Roadmap: <ID>` and a link to the document.
+- **Who owns what:** the roadmap owns scope and order (which milestones, which items, why); Jira owns the detail (acceptance criteria, Sub-tasks) and the status; the repos own how it's built. The skills copy Jira keys and statuses into the roadmap, and scope changes into Jira. They never copy acceptance criteria into the roadmap.
+- **Reading:** read the whole document when a skill starts, and again right before writing, since others edit it too.
+  - **Google Doc:** with a Google Docs or Drive tool your agent has (an MCP server or connector). If there's none, or it can't open the document, say so and ask the user to download it as Markdown (File → Download → Markdown) and attach it, or to paste it. A document that isn't found may belong to another Google account than the tool's.
+  - **Confluence page:** `getConfluenceContent`.
+  - **Markdown file:** read it.
+- **Writing** needs approval (see "Actions that need approval"). Show each edit as the section and the text before → after, then change only those parts. Never rewrite the whole document: that would drop others' comments, suggestions and formatting.
+  - **Google Doc:** the tool's edit operations on exactly that text. If it can't edit in place, give the user the text and where it goes, and wait until they say it's pasted.
+  - **Confluence page:** `updateConfluenceContent` with the page's body changed only in those parts.
+  - **Markdown file:** edit it. If it's in a repo, committing it follows "Git rules".
+
+  Then read the document back and check every edit landed. Add a row to its "Change log" and update **Last updated**.
+- **Drafts** go in `<tickets_dir>/_roadmap/`: local only, never pushed.
 
 ## Code host
 
@@ -110,6 +145,7 @@ These change things outside the local files, or remove local ones, so ask with t
 - creating a PR, or changing its title or description;
 - posting a PR comment, a reply or a review, or resolving a thread. Only `devflow-pr-feedback` (replies on the user's own PR) and `devflow-peer-review` (a comment-only or pending review on a colleague's PR) do this, after the user approves the exact text;
 - merging a PR, marking it ready for review, or a review that approves or requests changes (`gh pr merge`, `gh pr ready`, `gh pr review`). The skills never do these on their own; only when the user explicitly asks;
+- editing the roadmap document (see "Roadmap document"), wherever it lives;
 - any Jira or Confluence change: creating, editing, linking, commenting, transitioning, `addGraphContext`, and any operation run through `executeWrite` or `executeDestructive`;
 - the same actions through any MCP tool, such as GitKraken's (`git_commit`, `git_commit_composer`, `git_compose_apply`, `git_push`, `pull_request_create`, `pull_request_create_review`, `issues_create`, `issues_add_comment`). Prefer `git` and `gh` in the shell.
 
@@ -124,7 +160,9 @@ How to ask:
 
 ## Terminology
 
-- **Task**: one Jira issue to implement. A Story with child issues has one Task per child. A Story or Task without children is a single Task with its own key.
+- **Task**: one Jira issue to implement. A Story with child issues has one Task per child, whatever the child's Jira type: usually a Sub-task (see "Jira hierarchy"). A Story or Task without children is a single Task with its own key.
+- **Roadmap**: the project plan in the roadmap document. **Milestone** (`M<n>`): a stage of the roadmap, one Epic in Jira. **Roadmap item** (`M<n>.<m>`): one capability in a milestone, one Story in Jira.
+- **Wave**: the Stories the team builds next. `devflow-backlog` creates Sub-tasks one wave at a time.
 - **Step**: one implementation step inside a Task, written in the plan. Never call these "subtasks" (clashes with the Jira Sub-task issue type).
 - **Kind of work**: what the change is, independent of the Jira issue type:
   - **New feature**: the behavior doesn't exist yet.
@@ -161,7 +199,7 @@ Cursor only, and only when the config has `rename_chats: true`. A missing line, 
 
 **Format:** `<KEY>: <title> – <action>`, then ` NN` for a second chat with the same title.
 - **Key and title:** the issue the skill works on, with its Jira title. Drop a leading repo or package prefix from the title, as for the PR title. For a Task, that's the Task's own key, not its Story's.
-- **Action**, per skill: `Tech design` (`devflow-tech-design`), `Split` (`devflow-split`), `Implement` (`devflow-implement`), `Self-review` (`devflow-self-review`), `PR feedback` (`devflow-pr-feedback`), `Peer review` (`devflow-peer-review`), `Close` (`devflow-close`), `Explain` (`devflow-explain`).
+- **Action**, per skill: `Backlog` (`devflow-backlog`), `Tech design` (`devflow-tech-design`), `Split` (`devflow-split`), `Implement` (`devflow-implement`), `Self-review` (`devflow-self-review`), `PR feedback` (`devflow-pr-feedback`), `Peer review` (`devflow-peer-review`), `Close` (`devflow-close`), `Explain` (`devflow-explain`).
 - **Number:** search the chats with `SearchConversations` for the key (`limit: 100`). The search also matches message text, so keep only titles that are exactly the base title, or the base title, a space and two digits. None: use the base title. Otherwise add the highest number plus one, as two digits; the plain base title counts as `01`, so the second chat gets ` 02`. If the search fails, use the base title.
 - **Length:** at most 200 characters. Shorten the Jira title at a word boundary, never the key, the action or the number.
 
@@ -191,7 +229,7 @@ E.g. Task PROJ-1241 "web: Skip empty order IDs in the export": first `PROJ-1241:
   explainer-<topic-slug>.md  optional: a saved devflow-explain explanation, for the user only; other skills don't read it
 ```
 
-Explanations from `devflow-explain` that don't belong to a ticket go in `<tickets_dir>/_explainers/<topic-slug>.md`. That folder isn't a ticket folder: the other skills skip it.
+Explanations from `devflow-explain` that don't belong to a ticket go in `<tickets_dir>/_explainers/<topic-slug>.md`. `devflow-roadmap` keeps its drafts in `<tickets_dir>/_roadmap/`, and `devflow-backlog` keeps one folder per milestone or Epic in `<tickets_dir>/_backlog/` (`backlog.md` and `decisions.md`). A folder whose name starts with `_` isn't a ticket folder: the other skills skip it.
 
 ## Asking questions
 
@@ -208,13 +246,24 @@ Ask only when the answer changes what gets built or how. Look things up in code,
 
 ```markdown
 ## D<n>: <short question>
-- **Asked:** YYYY-MM-DD, during <Tech design | Plan review | Split T<n> | T<n> S<n> | Self-review T<n> | PR feedback T<n>>
+- **Asked:** YYYY-MM-DD, during <Backlog | Backlog review | Tech design | Plan review | Split T<n> | T<n> S<n> | Self-review T<n> | PR feedback T<n>>
 - **Question:** <full question>
 - **Options:** <A> (Recommended) · <B> · <C>
 - **Answer:** <chosen option or free-text answer>
 - **Answered by:** User | Research agent, accepted by user | Research agent
 - **Why:** <one or two sentences: reasoning or research findings>
+- **Level:** Product | Code | Ticket
 ```
+
+## Decision levels
+
+Every decision gets a level when it's logged, so it ends up where people will look for it once the ticket folder is archived:
+
+- **Product:** it changes scope, behavior users see, acceptance criteria, priorities or the order of the work. It belongs in the roadmap's "Product decisions" (`devflow-roadmap decisions` adds it).
+- **Code:** it sets how the code is built beyond this ticket: an architecture or contract choice, a convention, a library. It belongs in the repo, in the docs its `AGENTS.md` names for decisions, or next to the code.
+- **Ticket:** it matters only while this ticket is being built, e.g. the order of two Steps. It stays in `decisions.md`.
+
+When unsure between two levels, pick the wider one (Product over Code over Ticket).
 
 ## Models
 

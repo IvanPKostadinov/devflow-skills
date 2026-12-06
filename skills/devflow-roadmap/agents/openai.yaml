@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: roadmap"
+  short_description: "Create, change or check the project roadmap"
+
+policy:
+  allow_implicit_invocation: false
