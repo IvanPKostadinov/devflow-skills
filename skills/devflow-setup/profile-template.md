@@ -43,7 +43,7 @@ Replace every <…> placeholder, and delete these comments when done.
 
 ## After a contract change
 
-<!-- Used by devflow-plan ("Contracts, database and type sync") and devflow-implement after changing an API schema, a shared type or an event. -->
+<!-- Used by devflow-tech-design ("Contracts, database and type sync") and devflow-implement after changing an API schema, a shared type or an event. -->
 - **What counts as a contract here:** <e.g. "OpenAPI specs in api/openapi/, event schemas in shared-types/events/">
 - **Regenerate:** <e.g. "`pnpm gen:api` in api, which writes api/src/generated/">
 - **Sync into other repos:** <e.g. "`pnpm sync:types` in web, which copies from ../api">
@@ -66,14 +66,14 @@ Replace every <…> placeholder, and delete these comments when done.
 
 ## Verify methods
 
-<!-- Used by devflow-plan and devflow-implement to say how each Step is checked beyond unit tests. -->
+<!-- Used by devflow-tech-design and devflow-implement to say how each Step is checked beyond unit tests. -->
 - **Local:** <e.g. "`pnpm dev` in web against a local api">
 - **Test environment:** <e.g. "a preview deploy per PR; staging after merge">
 - **Manual checks:** <e.g. "log in as the seeded admin user and run through the flow">
 
 ## Review checks
 
-<!-- Used by devflow-review and devflow-peer-review, on top of each repo's AGENTS.md. -->
+<!-- Used by devflow-self-review and devflow-peer-review, on top of each repo's AGENTS.md. -->
 - <e.g. "every new endpoint checks the caller's permissions">
 - <e.g. "UI text goes through the translation helper">
 

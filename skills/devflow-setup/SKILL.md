@@ -1,19 +1,19 @@
 ---
-name: devflow-workflow
-description: Use when the user runs /devflow-workflow or $devflow-workflow, or a devflow skill finds no config. Sets up the workspace, tickets folder, project profile, subagent models and chat titles; checks the model tiers; holds the rules the devflow ticket skills share.
+name: devflow-setup
+description: Use when the user runs /devflow-setup or $devflow-setup, or a devflow skill finds no config. Sets up the workspace, tickets folder, project profile, subagent models and chat titles; checks the model tiers; holds the rules the devflow ticket skills share.
 disable-model-invocation: true
 ---
 
-# devflow workflow setup
+# devflow setup
 
 The shared rules for these skills are in [conventions.md](conventions.md). This file covers the per-person configuration, stored in `~/.config/devflow/config.yml`, and the project profile.
 
-## When the user runs `devflow-workflow`
+## When the user runs `devflow-setup`
 
 - **Config exists:** show its values, say whether each path exists, show the profile's title and which of its sections are filled in, and check each `subagent_models` slug for the agent you run in against your list of available subagent models. Show `helper_skills` as a role-to-skill list. In Cursor, show `Chat titles: on` when it has `rename_chats: true`, otherwise `Chat titles: off`. Then ask with the question tool (see "Tools across agents" in the conventions): `Keep as is (Recommended)`, `Change the workspace folder`, `Change the tickets folder`, `Generate or change the profile`, `Choose the subagent models`, `Reset the helper skills`, `Turn chat titles on` (or `Turn chat titles off` when on; Cursor only), `Check the model tiers`. When `subagent_models` has no entry for your agent or names an unavailable model, or `tiers_reviewed` is older than the "Tiers changed" date in the conventions, say so, and recommend `Choose the subagent models` instead. Each option runs the matching setup step below; `Reset the helper skills` removes `helper_skills`, so each role is resolved again.
   - **Chat titles:** never recommend turning them on, and never add `rename_chats` unless the user picks `Turn chat titles on`. A missing line means the user turned them off or removed the line on purpose. Turning them on writes `rename_chats: true`; turning them off removes the line.
 - **No config:** run the setup below.
-- **The user asks to check the model tiers** (e.g. `/devflow-workflow check the model tiers`): follow "Check the model tiers" below, without the menu.
+- **The user asks to check the model tiers** (e.g. `/devflow-setup check the model tiers`): follow "Check the model tiers" below, without the menu.
 
 ## Setup
 
@@ -40,7 +40,7 @@ The shared rules for these skills are in [conventions.md](conventions.md). This 
    - Ask with the question tool: `Use these models for subagents (Recommended)`, `Change some of them (I'll say which)`, or `Keep subagents on the chat's model`.
    - Leave out tiers that have no available model. If none of the tiers have one, skip the question and say why.
    - Whatever the answer, set `tiers_reviewed` to the "Tiers changed" date in the conventions, so the skills don't ask again until the tiers change.
-9. **Ask about chat titles,** only in Cursor (where `rename_chat` exists), with an example from "Chat title" in [conventions.md](conventions.md): `Rename chats with the Jira key, e.g. "PROJ-1234: Create a new carousel component – Plan" (Recommended)` or `Keep Cursor's own chat titles`. Say that deleting the `rename_chats` line from the config later turns it off, and that `devflow-workflow` won't add it back unless asked.
+9. **Ask about chat titles,** only in Cursor (where `rename_chat` exists), with an example from "Chat title" in [conventions.md](conventions.md): `Rename chats with the Jira key, e.g. "PROJ-1234: Create a new carousel component – Plan" (Recommended)` or `Keep Cursor's own chat titles`. Say that deleting the `rename_chats` line from the config later turns it off, and that `devflow-setup` won't add it back unless asked.
 10. **Write** `~/.config/devflow/config.yml`, using absolute paths. Keep the entries already there that this run didn't change, such as another agent's `subagent_models` or `helper_skills`. Add `profile` only when there's one, `jira_site` only when it differs from the profile's, `subagent_models` only when the user chose models, and `rename_chats` only when the user chose to rename chats:
 
    ```yaml
@@ -96,4 +96,4 @@ The maintainers may set up a scheduled run of this check, e.g. a monthly Cursor 
 - Otherwise, skip step 6. Create the branch `model-tiers-YYYY-MM-DD` from the default branch, make the step 7 edits, and commit them as `Update the model tiers: <what changed>`.
 - Push the branch and open a PR to the default branch. Use the same title as the commit, and the step 4 report as the description. End the description with: "After merging, people who installed with `npx skills` get it with `npx skills update -g`; their next chat offers to update their subagent models."
 - If a PR from an earlier check is still open, update its branch instead of opening a second one.
-- Never push the default branch, merge, change anything outside `skills/devflow-workflow/conventions.md` and `README.md`, or touch another repo.
+- Never push the default branch, merge, change anything outside `skills/devflow-setup/conventions.md` and `README.md`, or touch another repo.

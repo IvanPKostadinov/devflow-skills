@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: tech design"
+  short_description: "Check a Jira ticket and write a reviewed technical design and plan"
+
+policy:
+  allow_implicit_invocation: false

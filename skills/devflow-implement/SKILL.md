@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Implement a Task from a ticket plan
 
-First read [conventions.md](../devflow-workflow/conventions.md), in the `devflow-workflow` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format, the decisions log and the git rules used below.
+First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-setup` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format, the decisions log and the git rules used below.
 
-If that file doesn't exist, the `devflow-workflow` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-workflow` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
+If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
 The input is a plan file and a Task id, e.g. `@<tickets_dir>/PROJ-1234-.../PROJ-1234-...-story.md T2`.
 
@@ -93,7 +93,7 @@ At the start, set the Task's **Status** in the plan to `In progress`. Then, for 
    Log the answer in `decisions.md` (`during T<n> S<n>`), then update the Steps in the plan. If the remaining work has grown past 6 Steps, also offer to split the rest with [the split skill](../devflow-split/SKILL.md).
 4. **Verify** with the Step's "Verify" line, plus type-check and lint for the packages you touched.
    - If verification fails, fix it (in guided mode, as a new block). If it still fails after two focused attempts, stop and report what's failing and what you tried.
-   - **Bugs:** if the fix doesn't make the reproduction from S1 pass after the third attempt, stop. The root cause in the plan is probably wrong. Report what you tried, and offer to re-investigate with the plan skill's [bug playbook](../devflow-plan/playbooks/bug.md) before any further fix. If you aren't on the Deep tier, recommend doing that in a new chat on a Deep model; the plan and the progress notes carry the context.
+   - **Bugs:** if the fix doesn't make the reproduction from S1 pass after the third attempt, stop. The root cause in the plan is probably wrong. Report what you tried, and offer to re-investigate with the plan skill's [bug playbook](../devflow-tech-design/playbooks/bug.md) before any further fix. If you aren't on the Deep tier, recommend doing that in a new chat on a Deep model; the plan and the progress notes carry the context.
    - Manual checks (test environments from the profile's *Verify methods*, UI checks, Figma behind a login): ask the user to do them or to take over the browser. Never mark them as passed yourself.
 5. **Record progress in the plan** before moving on:
    - check the Step's box;
@@ -120,7 +120,7 @@ At the start, set the Task's **Status** in the plan to `In progress`. Then, for 
 
 Ask: `Run a review agent on this Task (Recommended)` or `Skip the review`.
 
-If yes, follow [the review skill](../devflow-review/SKILL.md), in the `devflow-review` folder next to this one. It runs independent reviewer agents in parallel, asks which improvements to implement, and fixes them in this chat. Then continue with the commit step. If review fixes changed code, re-run the checks from step 5 first.
+If yes, follow [the review skill](../devflow-self-review/SKILL.md), in the `devflow-self-review` folder next to this one. It runs independent reviewer agents in parallel, asks which improvements to implement, and fixes them in this chat. Then continue with the commit step. If review fixes changed code, re-run the checks from step 5 first.
 
 ## 7. Commit and push, only when approved
 
@@ -153,7 +153,7 @@ Never commit, push or open a PR without asking, and ask separately for each. Pla
    - Run `git fetch`, then `git rev-list --count HEAD..origin/<default>`. If the branch is behind, say by how many commits and ask: `Rebase onto origin/<default> and re-run the checks (Recommended)`, `Merge origin/<default> and re-run the checks`, `Push as it is`. After a rebase or merge, re-run the checks from "5. Finish the Task" before pushing.
 6. **Push:** ask separately, with the exact command written in the chat and in the question: `Push the branch` or `Don't push yet`. Push with `git push -u origin <branch>`. If a rebase rewrote a branch that's already on `origin`, the push needs `git push --force-with-lease origin <branch>`: say so and why in the question. Never use `--force`.
 7. **PR:** after pushing, follow "Open the PR" below.
-8. **Hand off:** end with the prompt for the next Task that isn't Committed and its recommended model, from the plan's "Starting a task chat" section. Remind the user to open it in a new chat. Mention that once reviewers comment on the PR, `devflow-pr-comments <PR link>` triages and addresses the comments, in a new chat on the Balanced tier. If every Task is now `Committed` or `Split`, there's no next Task: say instead that once all PRs are merged and the Jira issues are done, `devflow-close <KEY>` can delete or archive the ticket folder, on the Light tier.
+8. **Hand off:** end with the prompt for the next Task that isn't Committed and its recommended model, from the plan's "Starting a task chat" section. Remind the user to open it in a new chat. Mention that once reviewers comment on the PR, `devflow-pr-feedback <PR link>` triages and addresses the comments, in a new chat on the Balanced tier. If every Task is now `Committed` or `Split`, there's no next Task: say instead that once all PRs are merged and the Jira issues are done, `devflow-close <KEY>` can delete or archive the ticket folder, on the Light tier.
 
 ### Open the PR
 

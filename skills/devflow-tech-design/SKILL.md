@@ -1,14 +1,14 @@
 ---
-name: devflow-plan
-description: Use when the user runs /devflow-plan or $devflow-plan with a Jira link, key or ticket description. Checks the ticket, classifies the work, investigates the repos and writes a reviewed plan with Tasks and Steps, a Jira snapshot and a decisions log in the local tickets folder.
+name: devflow-tech-design
+description: Use when the user runs /devflow-tech-design or $devflow-tech-design with a Jira link, key or ticket description. Checks the ticket, classifies the work, investigates the repos and writes a reviewed plan with Tasks and Steps, a Jira snapshot and a decisions log in the local tickets folder.
 disable-model-invocation: true
 ---
 
-# Plan a ticket
+# Technical design of a ticket
 
-First read [conventions.md](../devflow-workflow/conventions.md), in the `devflow-workflow` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format and the decisions log used below.
+First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-setup` skill folder next to this one. It explains where to read `<workspace_root>`, `<tickets_dir>` and the profile from, and defines the naming, the question format and the decisions log used below.
 
-If that file doesn't exist, the `devflow-workflow` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-workflow` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
+If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
 Track progress with this checklist:
 
@@ -38,7 +38,7 @@ The input is a Jira URL, a key (e.g. `PROJ-1234`), or a pasted description.
 - **Pasted description:** ask in plain chat for the key, the title and the issue type if they aren't in the text. All file names depend on them.
 - **Epic:** plan per Story instead. List the Epic's Stories and ask which one to plan.
 
-Once you have the key and the title, rename the chat as "Chat title" in the conventions describes, with the action `Plan`.
+Once you have the key and the title, rename the chat as "Chat title" in the conventions describes, with the action `Tech design`.
 
 ## 2. Choose the ticket check
 
@@ -240,7 +240,7 @@ Decide which of the three documents would actually help with this ticket, and of
 3. Reply with:
    - a short summary of the plan: the kind of work, the length, the Tasks and the number of Steps in each, and the open Task-level questions;
    - if the ticket was checked, its verdict and the number of suggested improvements, with a reminder that the suggested text in `ticket-review.md` is ready to copy into Jira;
-   - for a Standard or Brief plan, one line saying that re-running `devflow-plan` on the ticket can expand it;
+   - for a Standard or Brief plan, one line saying that re-running `devflow-tech-design` on the ticket can expand it;
    - links to every file created;
    - the prompt for the first Task whose dependencies are met and its recommended model, with a note to open a new chat, pick that model and paste the prompt.
 4. Look at the plans of the other ticket folders in `<tickets_dir>`, reading only the local files. If any have every Task `Committed` or `Split`, add one line: "<n> other ticket folders may be finished; `devflow-close` can check them and delete or archive them."

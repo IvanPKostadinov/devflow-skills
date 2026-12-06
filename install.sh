@@ -85,12 +85,12 @@ if [ -f "$CONFIG" ]; then
   profile="$(sed -n 's/^profile:[[:space:]]*//p' "$CONFIG" | head -n 1)"
   profile="${profile/#\~/$HOME}"
   if [ -z "$profile" ]; then
-    echo "profile  none; run devflow-workflow to generate one"
+    echo "profile  none; run devflow-setup to generate one"
   elif [ -f "$profile" ]; then
     echo "profile  $profile"
   else
-    echo "profile  $profile is missing; run devflow-workflow to fix it"
+    echo "profile  $profile is missing; run devflow-setup to fix it"
   fi
 else
-  echo "config   not set up yet; run devflow-workflow (or any skill from this repo) to set it up"
+  echo "config   not set up yet; run devflow-setup (or any skill from this repo) to set it up"
 fi

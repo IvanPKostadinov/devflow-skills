@@ -2,7 +2,7 @@
 
 The shape and length of each layer. Each layer builds on the one before and doesn't repeat it. Replace the `<…>` placeholders, and drop a section that doesn't apply with one line: "Not applicable: <why>".
 
-Follow "Writing style for generated documents" in [conventions.md](../../devflow-workflow/conventions.md): reference code as `repo/path/file.ts` with the function or component name, follow its Mermaid rules, and link external sources with the date read. Mark anything you couldn't verify as unverified.
+Follow "Writing style for generated documents" in [conventions.md](../../devflow-setup/conventions.md): reference code as `repo/path/file.ts` with the function or component name, follow its Mermaid rules, and link external sources with the date read. Mark anything you couldn't verify as unverified.
 
 The line counts are guides, not limits. Layer 1 being short matters most: the user chooses whether to read more.
 
