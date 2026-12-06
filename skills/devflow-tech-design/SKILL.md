@@ -35,6 +35,7 @@ The input is a Jira URL, a key (e.g. `PROJ-1234`), or a pasted description.
   - Fetch child issues: `searchJiraIssuesUsingJql` with `parent = <KEY> ORDER BY rank ASC`. Fetch each child with `getJiraIssue`.
   - If the issue has comments, read them with `listJiraIssueComments`. Keep the ones that change scope or behavior.
   - Follow linked Confluence pages that look like specs (`getConfluenceContent`). Note Figma and other links without opening them; step 2 asks whether to check the Figma design.
+  - **Roadmap:** if the description starts with `Roadmap: <ID>` (written by `devflow-backlog`), fetch the Epic, and read that roadmap item as "Roadmap document" in the conventions describes: its milestone's outcome, the constraints that apply to it, and the product decisions that affect it. Copy them into `ticket-snapshot.md`. If the roadmap can't be read, say so and continue from Jira.
 - **Pasted description:** ask in plain chat for the key, the title and the issue type if they aren't in the text. All file names depend on them.
 - **Epic:** plan per Story instead. List the Epic's Stories and ask which one to plan.
 
@@ -125,6 +126,8 @@ Check the ticket, as copied in `ticket-snapshot.md`, against the sources chosen 
   - Check that every acceptance criterion has a design, and that the design shows nothing the ticket leaves out (fields, behavior, copy).
   - Check for missing states: loading, empty, error, disabled, validation messages, long values.
 
+- **Task breakdown**, when the ticket has child issues (always checked, as part of the existing code check): using what step 6 found, whether each child can merge and deploy on its own, whether every acceptance criterion is delivered by a child (the **Delivers** field when `devflow-backlog` wrote them), and whether the order and dependencies match the code. Report a missing, overlapping, misordered or too-large child as a finding, with Jira-ready text for the change. A child that's too large is offered for a split in step 12.
+
 Report only findings that change what gets built, or that an implementer would otherwise have to guess.
 
 Write `ticket-review.md` with [templates/ticket-review.md](templates/ticket-review.md): the verdict, the findings with evidence and a suggestion each, and Jira-ready text for the improved ticket. On a re-run, rewrite it and note which earlier findings Jira now resolves.
@@ -174,7 +177,7 @@ Don't log the answer in `decisions.md`. Write the length in the plan's header (`
 
 The other skills read the parts every length keeps, so never drop them: the Tasks and their fields, the Steps with Files and Verify, Acceptance coverage, the sync commands and deploy order, Open questions and the task-chat prompts.
 
-- **Tasks:** one per Jira child issue, in Jira rank order. A ticket without children is a single Task with its own key. For each Task, fill in:
+- **Tasks:** one per Jira child issue, in Jira rank order. A ticket without children is a single Task with its own key. When the children came from `devflow-backlog`, they're the starting point: take each one's Outcome, Delivers and Depends on into its Task, and change the breakdown only through a step 7 finding the user agreed to in step 8. Changing the issues in Jira stays the user's call: give them the text, or follow `devflow-split` for a split. For each Task, fill in:
   - the branch name and repos;
   - the **Outcome**: one sentence on what the merged change achieves;
   - the **Review focus**: what a reviewer should look at hardest;
@@ -242,6 +245,7 @@ Decide which of the three documents would actually help with this ticket, and of
    - if the ticket was checked, its verdict and the number of suggested improvements, with a reminder that the suggested text in `ticket-review.md` is ready to copy into Jira;
    - for a Standard or Brief plan, one line saying that re-running `devflow-tech-design` on the ticket can expand it;
    - links to every file created;
+   - the decisions logged with `Level: Product`, if any, and, if `devflow-roadmap` is installed, `/devflow-roadmap decisions <KEY>` to add them to the roadmap;
    - the prompt for the first Task whose dependencies are met and its recommended model, with a note to open a new chat, pick that model and paste the prompt.
 4. Look at the plans of the other ticket folders in `<tickets_dir>`, reading only the local files. If any have every Task `Committed` or `Split`, add one line: "<n> other ticket folders may be finished; `devflow-close` can check them and delete or archive them."
 5. Don't start implementing in this chat.

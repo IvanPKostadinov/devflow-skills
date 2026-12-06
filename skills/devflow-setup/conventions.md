@@ -37,13 +37,13 @@ People can install only some of these skills, and the install tool can't make an
 |-------|------------|---------------------------|
 | `devflow-roadmap` | nothing | `devflow-backlog` |
 | `devflow-backlog` | nothing | `devflow-roadmap`, `devflow-tech-design` |
-| `devflow-tech-design` | nothing | `devflow-split`, `devflow-implement`, `devflow-close` |
+| `devflow-tech-design` | nothing | `devflow-split`, `devflow-implement`, `devflow-close`, `devflow-roadmap` |
 | `devflow-split` | nothing | `devflow-implement` |
 | `devflow-implement` | `devflow-tech-design` (its plans and its bug playbook) | `devflow-self-review`, `devflow-split`, `devflow-pr-feedback`, `devflow-close` |
 | `devflow-self-review` | `devflow-tech-design` (it reviews a Task from a plan) | `devflow-implement` |
-| `devflow-pr-feedback` | `devflow-implement` (it implements fixes the way that skill's step 4 does, and updates PR descriptions with its PR template rules) | nothing |
+| `devflow-pr-feedback` | `devflow-implement` (it implements fixes the way that skill's step 4 does, and updates PR descriptions with its PR template rules) | `devflow-backlog` |
 | `devflow-peer-review` | `devflow-self-review` (its code and shared review briefs) | `devflow-pr-feedback` |
-| `devflow-close` | `devflow-tech-design` (it reads the plans) | nothing |
+| `devflow-close` | `devflow-tech-design` (it reads the plans) | `devflow-roadmap` |
 | `devflow-explain` | nothing | `devflow-tech-design` (for a Jira ticket without a ticket folder), `devflow-peer-review` (for a colleague's PR) |
 
 - **Right after reading this file,** check every skill in the running skill's "Also needs" column. Only that row counts: a needed skill's own needs matter only when it runs. If any are missing, stop before doing anything else. Name each missing skill and what it's needed for. Give one command that installs them all, e.g. `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-tech-design --skill devflow-implement`, with `<agent>` being `cursor`, `claude-code` or `codex` for the agent you run in, and tell the user to start a new chat afterwards.

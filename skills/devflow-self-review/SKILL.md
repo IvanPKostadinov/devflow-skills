@@ -30,7 +30,7 @@ Track progress with this checklist:
 ## 1. Pin the review target
 
 1. Read the plan, `ticket-snapshot.md` and `decisions.md` from the ticket folder.
-2. Fetch the Task's Jira issue now with `getJiraIssue` (`view: "evidence"`), plus its parent Story if it has one. Note any differences from `ticket-snapshot.md` (changed description, acceptance criteria, status), because the plan was written from that snapshot. If Jira isn't reachable, use `ticket-snapshot.md` and say so. Then rename the chat with the Task's key, as "Chat title" in the conventions describes, with the action `Self-review`.
+2. Fetch the Task's Jira issue now with `getJiraIssue` (`view: "evidence"`), plus its parent Story if it has one. If the Story's description starts with `Roadmap: <ID>`, read the constraints that apply to its milestone from the roadmap document (see "Roadmap document" in the conventions), for the requirements lens; if it can't be read, say so. Note any differences from `ticket-snapshot.md` (changed description, acceptance criteria, status), because the plan was written from that snapshot. If Jira isn't reachable, use `ticket-snapshot.md` and say so. Then rename the chat with the Task's key, as "Chat title" in the conventions describes, with the action `Self-review`.
 3. For each repo in the Task, pin exactly what will be reviewed:
    - the base: `git merge-base origin/<default> HEAD`, with the default branch from "Code host" in the conventions;
    - the head: `git rev-parse HEAD`, plus the uncommitted and untracked changes on top of it;

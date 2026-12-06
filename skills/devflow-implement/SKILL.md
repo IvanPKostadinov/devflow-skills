@@ -112,9 +112,10 @@ At the start, set the Task's **Status** in the plan to `In progress`. Then, for 
    - generated files are up to date and staged where the repo expects them committed (the profile's *After a contract change* and *Database migrations* name them);
    - copied types match the producer's branch: re-run the sync command and confirm it produces no diff.
 4. **Check for stale docs.** For each repo, look at the docs that describe what the diff changed: `AGENTS.md` (root and in the changed packages), the package `README.md`, and docs next to the changed code. Look for commands, scripts, paths, file names and documented behavior that are no longer true. Fix mechanical updates, such as a renamed path or script, as part of this Task. For anything that needs judgment, propose the edit and ask. Write "Docs: no updates needed" in the progress notes when nothing is stale.
-5. Tick the acceptance criteria in the plan that this Task now satisfies, in the "Acceptance coverage" table (or the acceptance criteria list in older plans).
-6. Set the Task's **Status** to `Done`.
-7. Summarize: what changed per repo (`git diff --stat`), how it was verified, anything left for later, and the deploy order from the plan.
+5. **Record the code decisions.** For each entry in `decisions.md` with `Level: Code` that this Task settled, add it where the repo's `AGENTS.md` keeps decisions (e.g. a `DECISIONS.md` file or an ADR folder), as part of this Task's changes: one line or a short entry, with the reason. Propose the text and ask. If the repo has no such place, say so, and leave it in `decisions.md`.
+6. Tick the acceptance criteria in the plan that this Task now satisfies, in the "Acceptance coverage" table (or the acceptance criteria list in older plans).
+7. Set the Task's **Status** to `Done`.
+8. Summarize: what changed per repo (`git diff --stat`), how it was verified, anything left for later, and the deploy order from the plan.
 
 ## 6. Offer a review
 

@@ -259,7 +259,7 @@ Its draft and its questions are kept in `<tickets_dir>/_backlog/<M5 or KEY>-<slu
 /devflow-tech-design <pasted ticket description>
 ```
 
-1. Fetches the ticket, its child issues, relevant comments and linked Confluence specs.
+1. Fetches the ticket, its child issues, relevant comments and linked Confluence specs. When `/devflow-backlog` created the Story, it also reads its roadmap item: the milestone's outcome, the constraints that apply and the product decisions.
 2. Asks what to check the ticket against: the existing code, the docs of an external platform from your profile, the Figma design when the ticket links one, a general check only, or no check.
 3. Classifies the work and follows its playbook: a **new feature** copies the closest existing pattern and is made reachable only at the end; a **change** writes down today's behavior and finds everything that depends on it; a **bug** finds the root cause with evidence before planning a fix, and starts with a failing test.
 4. Saves a copy of the ticket in `ticket-snapshot.md`, investigates the repos (using the profile's *Repos by role* and the `domain-docs` helper skill), and writes `ticket-review.md` with findings and Jira-ready text for an improved ticket. It never edits Jira itself.
@@ -268,6 +268,8 @@ Its draft and its questions are kept in `<tickets_dir>/_backlog/<M5 or KEY>-<slu
 7. A separate reviewer agent checks the plan before handoff. The planning chat fixes the clear findings and asks about the rest.
 8. Offers optional documents: `code-flow.md`, `platform-<platform>.md` and `product-current.md`.
 9. Offers to split a Task that's too large, and ends with a ready-to-paste prompt and a recommended model for each Task chat.
+
+When the Story already has Sub-tasks (e.g. from `/devflow-backlog`), they become the plan's Tasks. The ticket check then also checks the breakdown against the code, and proposes changes to it as findings with Jira-ready text, instead of re-planning silently. At the end, it lists the decisions with `Level: Product` for `/devflow-roadmap decisions`.
 
 Re-running it on a ticket that already has a folder offers to update the plan with the latest Jira changes, expand it, start over, or cancel.
 
@@ -288,7 +290,7 @@ Every new Task must be mergeable and deployable on its own. It splits by feature
 1. Reads the plan, the snapshot, the decisions and each repo's `AGENTS.md`, checks the Task's dependencies, and prepares the branch in each repo from its default branch.
 2. Asks how to run the Steps: all at once, pausing after each, or guided. In guided mode you write the code: each Step comes as small numbered diff blocks with a jump target (`<absolute path>:<line>`), and you send `pick`, `add 2 5`, `done`, `explain 9` or `run`. It always checks your edits against the blocks.
 3. Implements one Step at a time, verifies it, and records progress in the plan. It stops and asks instead of improvising when a Step can't be done as planned, needs a new dependency, weakens a test, or crosses a boundary the plan doesn't mention.
-4. At the end, runs the full checks, adds the release files from your profile, re-runs the type syncs, and fixes stale docs.
+4. At the end, runs the full checks, adds the release files from your profile, re-runs the type syncs, fixes stale docs, and records the Task's code decisions where the repo keeps them (after asking).
 5. Offers a review, then proposes commits, each asked separately, then the push, then a draft PR filled from the ticket files using the repo's PR template. Without `gh`, it gives you the text and the compare link.
 
 Resume by running the same prompt in a new chat.
@@ -303,7 +305,7 @@ Runs independent reviewer agents in parallel on a pinned target, each with a fre
 
 | Lens | Runs | Checks |
 |------|------|--------|
-| **Requirements** | Always | Is the Jira issue clear? Does the plan match it? Does the implementation match the plan? |
+| **Requirements** | Always | Is the Jira issue clear? Does the plan match it? Does the implementation match the plan? Do the roadmap's constraints still hold? |
 | **Code** | Always | Bugs, regressions, missing tests, broken `AGENTS.md` and profile rules |
 | **Design system** | UI files changed, and a `design-system-review` skill resolves | Design system compliance |
 | **Architecture** | Contracts, migrations or async flows changed, and an `architecture-review` skill resolves | Boundaries, contracts, migrations and rollout |
@@ -318,7 +320,7 @@ In Cursor, it can also add a Bugbot review. It verifies the findings, writes `re
 /devflow-pr-feedback @<tickets_dir>/PROJ-1234-.../PROJ-1234-...-story.md T2
 ```
 
-Reads the ticket files and the PR's unresolved threads, checks each one against the code, and proposes a fix, a reply, a push-back with evidence, a decision, or a follow-up ticket. It asks per thread, implements the chosen fixes, checks whether the PR description still matches, and asks separately before committing, pushing, posting replies, resolving threads or updating the description.
+Reads the ticket files and the PR's unresolved threads, checks each one against the code, and proposes a fix, a reply, a push-back with evidence, a decision, or a follow-up ticket (through `/devflow-backlog intake` when it's installed). It asks per thread, implements the chosen fixes, checks whether the PR description still matches, and asks separately before committing, pushing, posting replies, resolving threads or updating the description.
 
 ### `/devflow-peer-review`: review a colleague's PR
 
@@ -335,7 +337,7 @@ Checks out the PR in a temporary worktree, runs the requirements and code lenses
 /devflow-close
 ```
 
-Checks that every Task is committed or split, every PR is merged and every Jira issue is done, then asks per folder whether to delete it (moved to the Trash with `trash`, Finder or `gio trash`, never `rm -rf`), archive it in `<tickets_dir>/_archive/`, or keep it. It never touches Jira, PRs, branches or your repos.
+Checks that every Task is committed or split, every PR is merged and every Jira issue is done. For a finished ticket, it adds the product decisions to the roadmap (through `/devflow-roadmap`), checks that the code decisions are in the repo and gives you the text for any that aren't, and offers to mark the roadmap item `Done`. Then it asks per folder whether to delete it (moved to the Trash with `trash`, Finder or `gio trash`, never `rm -rf`), archive it in `<tickets_dir>/_archive/`, or keep it. It never touches Jira or PRs, and changes a repo only if you ask it to open a docs PR for missing decisions.
 
 ### `/devflow-explain`: explain a ticket, a PR or any part of the codebase
 

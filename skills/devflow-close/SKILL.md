@@ -1,6 +1,6 @@
 ---
 name: devflow-close
-description: Use when the user runs /devflow-close or $devflow-close, with or without a Jira key. Checks whether planned tickets are finished (Tasks committed, PRs merged, Jira done), then asks whether to delete, archive or keep each local ticket folder. Never changes Jira, PRs or branches.
+description: Use when the user runs /devflow-close or $devflow-close, with or without a Jira key. Checks whether tickets are finished (Tasks committed, PRs merged, Jira done), moves their decisions to the roadmap and repos, then asks whether to delete, archive or keep each ticket folder. Never changes Jira.
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ First read [conventions.md](../devflow-setup/conventions.md), in the `devflow-se
 
 If that file doesn't exist, the `devflow-setup` skill isn't installed: stop, and tell the user to install it with `npx skills add IvanPKostadinov/devflow-skills -g -a <agent> --skill devflow-setup` (`<agent>` is `cursor`, `claude-code` or `codex`, for the agent you run in), then start a new chat. If it exists, check the other skills this one needs, as its "Installed skills" section describes, read the profile, as its "Profile" section describes, then check whether the model tiers changed, as "When the tiers change" in its "Models" section describes.
 
-"Close" means the local ticket folder only. This skill never changes Jira, PRs, branches or the workspace repos.
+"Close" means the local ticket folder, after its decisions are kept where people will look for them. This skill never changes Jira. It changes the roadmap and the workspace repos only as step 4 describes, after asking.
 
 The input is one of:
 - a Jira key or URL, a ticket folder or a plan file: check that ticket;
@@ -22,9 +22,10 @@ Track progress with this checklist:
 - [ ] 1. Read the plans
 - [ ] 2. Check whether each ticket is finished
 - [ ] 3. Report
-- [ ] 4. Ask what to do with each folder
-- [ ] 5. Delete, archive or keep
-- [ ] 6. Wrap up
+- [ ] 4. Move the decisions and update the roadmap
+- [ ] 5. Ask what to do with each folder
+- [ ] 6. Delete, archive or keep
+- [ ] 7. Wrap up
 ```
 
 ## 1. Read the plans
@@ -63,15 +64,24 @@ Show one row per ticket:
 
 The verdict is `Finished`, `Not finished` (say what's missing, e.g. "T3's PR is open") or `Unknown` (say which check couldn't run).
 
-## 4. Ask what to do with each folder
+## 4. Move the decisions and update the roadmap
+
+Only for `Finished` tickets: the decisions of unfinished ones may still change. A ticket folder is often deleted next, so this is the last chance to keep its decisions where people will look for them (see "Decision levels" in the conventions).
+
+1. **Read `decisions.md`.** Take the entries with `Level: Product` or `Level: Code`. For entries without a level (older tickets), decide it as "Decision levels" in the conventions describes, and show your classification.
+2. **Product decisions:** skip those marked `Added to the roadmap`. If others are left and `devflow-roadmap` is installed, follow its "Decisions" section in this chat for this ticket. Without it, list them and suggest adding them to the roadmap by hand.
+3. **Code decisions:** check each against the repo's default branch, in the place its `AGENTS.md` names for decisions, with `git -C <repo> grep` on its key terms. They usually went in with the ticket's changes (`devflow-implement` step 5). For the ones that aren't there, show the text and the file it belongs in, and ask: `Give me the text to add (Recommended)`, `Create a docs branch, commit and PR` (each asked separately, as the git rules say), or `Leave them in the ticket folder`.
+4. **Roadmap item:** if the ticket's Story starts with `Roadmap: <ID>` and that item isn't `Done` in the roadmap, offer to set it to `Done`, and its milestone too when every item in it is done. Write it as "Roadmap document" in the conventions describes.
+
+## 5. Ask what to do with each folder
 
 Ask in one question form, one question per folder, naming the folder and its verdict:
 - **Finished:** `Delete it: move it to the Trash (Recommended)`, `Archive it in <tickets_dir>/_archive/`, `Keep it`.
 - **Not finished or unknown:** `Keep it (Recommended)`, `Archive it anyway`, `Delete it anyway`. Explain in the form's intro what's missing.
 
-Before the form, say what deleting loses: the plan, the decisions log and the review reports. Archiving keeps them out of the way, for later "why did we build it like this?" questions. These are workflow confirmations: don't log them in `decisions.md`.
+Before the form, say what deleting loses: the plan, the decisions log (with any decisions step 4 didn't move) and the review reports. Archiving keeps them out of the way, for later "why did we build it like this?" questions. These are workflow confirmations: don't log them in `decisions.md`.
 
-## 5. Delete, archive or keep
+## 6. Delete, archive or keep
 
 Before touching a folder, check that its resolved path is directly inside `<tickets_dir>` and matches `<KEY>-*`. Never touch anything else.
 
@@ -86,7 +96,7 @@ Before touching a folder, check that its resolved path is directly inside `<tick
 
 If `<tickets_dir>` is a git repo, the deletion or move now shows as uncommitted changes there. Show `git -C <tickets_dir> status --short`, then ask: `Commit it in the tickets repo (Recommended)` or `Leave it uncommitted`. Commit only the affected paths, with the message `<KEY>: Delete ticket folder` or `<KEY>: Archive ticket folder`. This repo has no remote: never push it.
 
-## 6. Wrap up
+## 7. Wrap up
 
 Summarize what was deleted, archived and kept, and how to undo it:
 - deleted: restore it from the Trash (Put Back in Finder, or the file manager's Restore), or, if it was committed in the tickets repo, `git -C <tickets_dir> checkout <commit>^ -- <folder name>`;

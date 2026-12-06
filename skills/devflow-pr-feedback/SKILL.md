@@ -105,7 +105,7 @@ Then ask with the question tool, one question per thread. Each question names th
 - **Decision:** one option per choice, the recommended first, plus `Ask the reviewer`.
 - **Out of scope:** `Reply and note the follow-up (Recommended)`, `Fix it in this PR`, `Skip`.
 
-These choices approve the fix scope and the reply wording only. Committing, pushing, posting and description changes are asked in step 8. Log Decision, Push back and Out of scope answers in `decisions.md` (`during PR feedback T<n>`). For an out-of-scope follow-up, write the Jira-ready text in the chat; create it in Jira only if the user asks.
+These choices approve the fix scope and the reply wording only. Committing, pushing, posting and description changes are asked in step 8. Log Decision, Push back and Out of scope answers in `decisions.md` (`during PR feedback T<n>`). For an out-of-scope follow-up, write the Jira-ready text in the chat; create it in Jira only if the user asks. If `devflow-backlog` is installed, suggest `/devflow-backlog intake` with that text instead, in a new chat: it checks for duplicates and places the issue under the right Epic.
 
 ## 5. Check the branch before changing anything
 

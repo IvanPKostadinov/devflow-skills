@@ -1,6 +1,6 @@
 # Ticket check: <KEY>
 
-Checked YYYY-MM-DD against: <General · Existing code · <Platform> docs · Figma design>. Not checked: <source and why, e.g. "Figma: behind a login, no screenshots">, or —.
+Checked YYYY-MM-DD against: <General · Existing code · Task breakdown · <Platform> docs · Figma design>. Not checked: <source and why, e.g. "Figma: behind a login, no screenshots">, or —.
 
 **Verdict: <Ready as is | Can be improved | Needs clarification>.** <One line: why.>
 
@@ -10,7 +10,7 @@ Checked YYYY-MM-DD against: <General · Existing code · <Platform> docs · Figm
 
 ### C1 [Blocks planning | Should fix | Nice to have] <short title>
 
-- **Source:** General | Existing code | <Platform> docs | Figma design
+- **Source:** General | Existing code | Task breakdown | <Platform> docs | Figma design
 - **Ticket says:** "<quote>" (<Description | Acceptance criteria | <CHILD-KEY> | comment by <name>>), or "Nothing" for a gap
 - **Found:** <what the source shows>, with evidence: `repo/path/file.ts` `functionName`, [<doc page>](<url>) read YYYY-MM-DD, or Figma frame [<name>](<url>)
 - **Suggestion:** <the concrete change to the ticket>

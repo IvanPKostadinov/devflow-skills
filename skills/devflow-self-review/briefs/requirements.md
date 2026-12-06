@@ -14,6 +14,8 @@ Check whether the change does what the ticket and the plan say. Code quality, te
 
 **Differences between the snapshot and current Jira:** <list, or "none">
 
+**Roadmap constraints that apply:** <the NFRs from the roadmap for the Story's milestone, or "none" / "no roadmap">
+
 ## What to check
 
 1. **Jira:** is the issue clear and complete enough to implement? Note ambiguities, and anything that changed since the snapshot.
@@ -28,6 +30,8 @@ Check whether the change does what the ticket and the plan say. Code quality, te
    - Were the sync commands run, and are the generated files updated? Never accept hand-edited generated or copied files, such as those the project rules list, or `*.generated.ts`.
    - Are the feature gate, the release files the project rules list, and migrations handled?
    - For a bug: does the change fix the root cause in the plan, and does the reproduction from S1 now pass?
+
+4. **Roadmap constraints:** each constraint listed above that this change touches still holds, e.g. no personal data in logs, an accessibility or performance requirement.
 
 Review only this Task's acceptance criteria and the plan's shared constraints. Don't report criteria that the plan assigns to other Tasks as missing.
 
