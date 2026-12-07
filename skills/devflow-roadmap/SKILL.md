@@ -1,6 +1,6 @@
 ---
 name: devflow-roadmap
-description: Use when the user runs /devflow-roadmap or $devflow-roadmap to create, import, change or check the project roadmap (a Google Doc, Confluence page or markdown file): goals, milestones, roadmap items, risks and product decisions, with stable IDs. Never changes Jira.
+description: Use when the user runs /devflow-roadmap or $devflow-roadmap to create, import, change or check the project roadmap (a Google Doc, Confluence page or markdown file), covering goals, milestones, roadmap items, risks and product decisions, with stable IDs. Never changes Jira.
 disable-model-invocation: true
 ---
 
