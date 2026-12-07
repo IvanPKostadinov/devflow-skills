@@ -137,4 +137,4 @@ Never approve or request changes, unless the user explicitly asks for one. Then 
 ## 8. Clean up and wrap up
 
 1. Remove the worktree, also when the review stopped early: `git -C <workspace_root>/<repo> worktree remove --force "$dir"`.
-2. Summarize: the verdict, what was posted (or not) and where, what wasn't checked, and the points left for the author. Suggest running the skill again after the author pushes; it then offers to review only the new commits.
+2. Summarize: the verdict, what was posted (or not) and where, what wasn't checked, and the points left for the author. If a check fails, suggest `devflow-pr-checks <PR link>` to find out whether the PR's changes caused it. Suggest running the skill again after the author pushes; it then offers to review only the new commits.

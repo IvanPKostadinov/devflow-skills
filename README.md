@@ -1,6 +1,6 @@
 # devflow-skills
 
-Agent skills for the stages of software development: planning the roadmap, turning it into a Jira backlog, the technical design of a Jira ticket, splitting it, implementing it Task by Task, reviewing your own work, answering PR feedback, reviewing colleagues' PRs, verifying a Story against its acceptance criteria, preparing a release, explaining code, and cleaning up. They work in any project and in Cursor, Claude Code and Codex.
+Agent skills for the stages of software development: planning the roadmap, turning it into a Jira backlog, the technical design of a Jira ticket, splitting it, implementing it Task by Task, reviewing your own work, answering PR feedback, finding out whether failing PR checks come from the PR, reviewing colleagues' PRs, verifying a Story against its acceptance criteria, preparing a release, explaining code, and cleaning up. They work in any project and in Cursor, Claude Code and Codex.
 
 Everything stays on your laptop: the skills live in your agent's skills folder, and the ticket files live in a separate local-only folder that you choose. What's specific to your project (its repos, commands, release files, review checks and the platforms it integrates with) goes in a profile, which the setup generates from your repos.
 
@@ -8,7 +8,7 @@ Everything stays on your laptop: the skills live in your agent's skills folder, 
 
 - Cursor, Claude Code or Codex.
 - Optional: the Atlassian MCP connected to your Jira site. Without it, you can paste ticket descriptions instead.
-- Optional: the GitHub CLI, for PRs, CI and review comments: install `gh`, then run `gh auth login`. Without it, the skills give you the PR text and a link to open the PR yourself, and the PR-comment and peer-review skills can't run.
+- Optional: the GitHub CLI, for PRs, CI and review comments: install `gh`, then run `gh auth login`. Without it, the skills give you the PR text and a link to open the PR yourself, and the PR feedback, PR checks and peer-review skills can't run.
 - The repos you work on cloned side by side in one folder, the workspace.
 
 ## Install
@@ -60,7 +60,7 @@ Clone this repo, and from its folder run:
 ./install.sh cursor claude-code   # or only the agents you name
 ```
 
-It copies every skill from your clone into the folders above. It copies rather than links, because Cursor lists linked skill folders in the `/` menu but its agent doesn't load them. So after changing or adding a skill, run it again, then open a new chat. It only replaces the copies it made, and removes its copies of skills that are no longer in the repo. To switch from option 1, first run `npx skills remove -g devflow-{setup,tech-design,split,implement,self-review,pr-feedback,peer-review,close,explain}`.
+It copies every skill from your clone into the folders above. It copies rather than links, because Cursor lists linked skill folders in the `/` menu but its agent doesn't load them. So after changing or adding a skill, run it again, then open a new chat. It only replaces the copies it made, and removes its copies of skills that are no longer in the repo. To switch from option 1, first run `npx skills remove -g devflow-{setup,roadmap,backlog,tech-design,split,implement,self-review,pr-feedback,pr-checks,peer-review,verify,release,close,explain}`.
 
 ### Upgrading from the old skill names
 
@@ -137,6 +137,7 @@ A profile says how your project works, so the skills don't have to guess. It's a
 | Database migrations | Creating and applying migrations, and the generated files to commit |
 | Release files | Finishing a Task: change files, feature gates |
 | Verify methods | How Steps and Stories are checked beyond unit tests: test environments, end-to-end tests, test data, manual checks |
+| CI checks | Telling whether a failing check comes from the PR: summary checks, which tests run on a PR, where end-to-end tests run, retries, test reports, baseline runs, labels that change checks, owners |
 | Release process | The deploy and rollback checklist: environments, tags, how to deploy, who approves, app stores, the changelog |
 | Review checks | Extra rules for the review lenses |
 | External platforms | Tickets that depend on a third-party platform: its API docs and product help. The platform docs check and `platform-<name>.md` are offered only for platforms listed here |
@@ -150,7 +151,7 @@ A profile says how your project works, so the skills don't have to guess. It's a
 
 ### Chat titles
 
-Cursor only. With `rename_chats: true`, each skill renames its chat once it knows the Jira key: `<KEY>: <Jira title> – <action>`, without a repo prefix such as `api: ` in the title. The action is the skill's: `Backlog`, `Tech design`, `Split`, `Implement`, `Self-review`, `PR feedback`, `Peer review`, `Verify`, `Release`, `Close` or `Explain`. A second chat with the same title gets ` 02`, then ` 03`, and so on.
+Cursor only. With `rename_chats: true`, each skill renames its chat once it knows the Jira key: `<KEY>: <Jira title> – <action>`, without a repo prefix such as `api: ` in the title. The action is the skill's: `Backlog`, `Tech design`, `Split`, `Implement`, `Self-review`, `PR feedback`, `PR checks`, `Peer review`, `Verify`, `Release`, `Close` or `Explain`. A second chat with the same title gets ` 02`, then ` 03`, and so on.
 
 ```
 PROJ-1241: Skip empty order IDs in the export – Implement
@@ -175,6 +176,7 @@ flowchart LR
     D --> E["Review agents: /devflow-self-review (optional)"]
     E --> F["Commit and push, only when you approve"]
     F --> P["Reviewer comments: /devflow-pr-feedback"]
+    F -.->|"A check fails"| Q["/devflow-pr-checks"]
     P -.->|"All PRs merged"| V["/devflow-verify: test the Story"]
     V --> L["/devflow-release: go/no-go, notes, checklist"]
     V -.->|"Story done"| G["/devflow-close"]
@@ -186,7 +188,7 @@ flowchart LR
 3. **Story chat.** Plan the whole Jira ticket in one chat with `/devflow-tech-design`. A Story with child issues becomes one Task per child. A Story or Task without children becomes a single Task.
 4. **Task chats.** For each Task, open a new chat, pick the model the plan recommends for it, and paste the prompt from the plan's "Starting a task chat" section. The plan file carries the context between chats.
 5. **Questions.** Whenever a skill needs a decision, it asks as multiple choice with the recommended answer first: with Cursor's or Claude Code's question tool, or as numbered options in Codex. Whatever the question is about (a commit's files and message, a PR draft, a split preview) is written in the chat first, and the question repeats the key details. For questions about requirements or design, the last option lets a research agent investigate first. Every answer is logged in the ticket's `decisions.md`, with who answered and its level: Product decisions belong in the roadmap (`/devflow-roadmap decisions <KEY>` adds them), Code decisions in the repo, and Ticket decisions stay with the ticket.
-6. **Review comments.** When reviewers comment on a PR, `/devflow-pr-feedback` triages the comments against the plan and decisions, and fixes or answers them after asking.
+6. **Review comments and failing checks.** When reviewers comment on a PR, `/devflow-pr-feedback` triages the comments against the plan and decisions, and fixes or answers them after asking. When a check fails, `/devflow-pr-checks` finds out whether the PR's changes caused it, and offers a fix or a re-run.
 7. **Verifying.** Once the Story's PRs are merged and deployed to a test environment, `/devflow-verify <KEY>` writes a test plan from the acceptance criteria and constraints, runs what it can, walks you through the manual checks, and records the acceptance verdict.
 8. **Releasing.** `/devflow-release M5` collects what ships, runs a go/no-go check, writes the release notes and the deploy and rollback checklist, and marks the release. It never deploys.
 9. **Closing.** Once every PR is merged and the Jira issues are done, `/devflow-close` moves the ticket's decisions to the roadmap and the repos, then deletes or archives the ticket folder, after asking.
@@ -329,6 +331,24 @@ In Cursor, it can also add a Bugbot review. It verifies the findings, writes `re
 
 Reads the ticket files and the PR's unresolved threads, checks each one against the code, and proposes a fix, a reply, a push-back with evidence, a decision, or a follow-up ticket (through `/devflow-backlog intake` when it's installed). It asks per thread, implements the chosen fixes, checks whether the PR description still matches, and asks separately before committing, pushing, posting replies, resolving threads or updating the description.
 
+### `/devflow-pr-checks`: find out whether failing checks come from the PR
+
+```
+/devflow-pr-checks https://github.com/<owner>/<repo>/pull/123
+/devflow-pr-checks @<tickets_dir>/PROJ-1234-.../PROJ-1234-...-story.md T2
+```
+
+Works on your own PRs and colleagues'. `/devflow-implement`, `/devflow-pr-feedback` and `/devflow-peer-review` point to it when a check fails.
+
+1. Reads the PR and its checks without changing anything. It skips checks cancelled by a newer push, runs from an older commit, and summary checks that only fail because another job did. If checks are still pending and nothing has failed yet, it offers to watch them.
+2. Reads the ticket's plan and decisions, or the Jira issue, or else the PR description, to know which behavior changes are intended.
+3. For each failing job, reads the annotations and the failed log, finds the first real error, and downloads the test reports and screenshots the job uploads.
+4. Decides with evidence: did the run test this commit, is it an infrastructure failure, does the error point into the diff, does the failing test rely on something the PR changed, does it fail on the base branch, a baseline run or other PRs, and does it pass on a retry. Each check gets a verdict and a confidence: **related** (the change broke it, or the test needs updating for an intended change), **unrelated** (already failing on the base branch, flaky, or a CI or environment problem), or **can't tell**. "Unrelated" needs proof, such as the same failure without the PR or a passing retry; a timeout doesn't count as flaky until it's ruled out that the PR removed or slowed down what the test waits for.
+5. Reports each check with its link, the error, the evidence and the next step, then asks per check: fix it (on your own PR, the way `/devflow-implement` does), re-run the failed jobs, draft a note for the author or the test's owners, or log it as a bug (through `/devflow-backlog intake`). Notes are text for you to send; it never posts them.
+6. Re-runs only after you approve the exact command, and can watch the re-run and update the verdicts. A fix is committed and pushed only after you approve each step. It never deletes, skips or loosens a test to make a check pass, unless you choose that.
+
+What's specific to your CI comes from the profile's *CI checks*: which tests run on a PR, where end-to-end tests run, the baseline runs, the labels that change checks, and the owners. Without it, it reads the workflows, and suggests what to add to the profile. `skills/devflow-pr-checks/ci-reference.md` covers GitHub Actions, other CI systems, infrastructure signs and how common test runners retry and report. It runs end-to-end tests only against the environments your profile's *Verify methods* names, never against production.
+
 ### `/devflow-peer-review`: review a colleague's PR
 
 ```
@@ -430,6 +450,7 @@ On their own, the skills only create and edit files on your laptop. Before anyth
 - creating a PR or changing its description;
 - creating or pushing a tag, or creating a GitHub release;
 - posting replies or a review on a PR, or resolving review threads (only `/devflow-pr-feedback` and `/devflow-peer-review` do this);
+- re-running CI jobs, or adding or removing PR labels (only `/devflow-pr-checks` does this);
 - any edit to the roadmap document, wherever it lives (only `/devflow-roadmap` and `/devflow-backlog` make them);
 - any Jira or Confluence change, including through the generic Atlassian `executeWrite` and `executeDestructive` tools;
 - the same actions through any MCP tool, such as GitKraken's;
@@ -456,6 +477,7 @@ Nothing here applies outside these skills: there are no hooks or rules, and in C
 | `skills/devflow-implement/templates/pr.md` | Where to find the repo's PR template, a generic one, and how to fill each section |
 | `skills/devflow-self-review/` | Reviews a Task with parallel reviewer agents (briefs in `briefs/`), writes the report, and implements the fixes you choose |
 | `skills/devflow-pr-feedback/` | Triages PR review comments against the ticket files, and fixes or answers the ones you choose |
+| `skills/devflow-pr-checks/` | Investigates a PR's failing checks, decides with evidence whether each comes from the PR's changes, and offers a fix, a re-run or a note; `ci-reference.md` says how to read GitHub Actions and other CI checks, infrastructure signs and test runners' retries |
 | `skills/devflow-peer-review/` | Reviews a colleague's PR in a temporary worktree, reusing the review code brief |
 | `skills/devflow-verify/` | Tests a Story against its acceptance criteria and constraints, and records the verdict; `templates/verify.md` is the test plan |
 | `skills/devflow-release/` | Checks readiness, writes the release notes and the deploy and rollback checklist; `templates/release.md` holds them |

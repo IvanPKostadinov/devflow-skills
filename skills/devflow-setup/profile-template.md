@@ -92,6 +92,18 @@ Replace every <…> placeholder, and delete these comments when done.
 - **Automated end-to-end tests:** <e.g. "`pnpm e2e` in web, against the local stack", or none>
 - **Test data and accounts:** <e.g. "`pnpm db:seed` creates the test users; never use real people's data">
 
+## CI checks
+
+<!-- Used by devflow-pr-checks to tell whether a failing check on a PR comes from the PR's changes. -->
+- **Summary checks:** <e.g. "`ci-ok` in web only fails when another job failed", or none>
+- **What runs on a PR:** <e.g. "web: only the changed packages and their dependents; a change to the build config runs everything">
+- **End-to-end tests run against:** <e.g. "a preview deploy per PR, with the shared staging backend and its test accounts">
+- **Retries and flaky tests:** <e.g. "Playwright retries twice on CI; a test that passes on a retry is reported as flaky", plus known flaky tests, or a link to their list>
+- **Test reports:** <e.g. "artifact `playwright-report`, kept 7 days, with screenshots and traces">
+- **Baseline runs:** <e.g. "the nightly `e2e` workflow on main runs every end-to-end test against staging">
+- **Labels that change checks:** <e.g. "`run-all-e2e` runs every suite; `skip-e2e` lets the merge gate pass without them, only for failures proven unrelated", or none>
+- **Owners of failing tests:** <e.g. "CODEOWNERS", or "the team named in each package's README">
+
 ## Release process
 
 <!-- Used by devflow-release to write the deploy and rollback checklist. It never deploys. -->

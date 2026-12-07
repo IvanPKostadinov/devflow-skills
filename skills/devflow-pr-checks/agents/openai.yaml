@@ -1,0 +1,6 @@
+interface:
+  display_name: "devflow: PR checks"
+  short_description: "Find out whether a PR's failing checks come from its changes"
+
+policy:
+  allow_implicit_invocation: false

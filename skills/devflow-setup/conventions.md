@@ -1,6 +1,6 @@
 # devflow ticket workflow conventions
 
-Shared by `devflow-roadmap`, `devflow-backlog`, `devflow-tech-design`, `devflow-split`, `devflow-implement`, `devflow-self-review`, `devflow-pr-feedback`, `devflow-peer-review`, `devflow-verify`, `devflow-release`, `devflow-close` and `devflow-explain`. Read this file before acting on any of them.
+Shared by `devflow-roadmap`, `devflow-backlog`, `devflow-tech-design`, `devflow-split`, `devflow-implement`, `devflow-self-review`, `devflow-pr-feedback`, `devflow-pr-checks`, `devflow-peer-review`, `devflow-verify`, `devflow-release`, `devflow-close` and `devflow-explain`. Read this file before acting on any of them.
 
 ## Paths
 
@@ -39,10 +39,11 @@ People can install only some of these skills, and the install tool can't make an
 | `devflow-backlog` | nothing | `devflow-roadmap`, `devflow-tech-design` |
 | `devflow-tech-design` | nothing | `devflow-split`, `devflow-implement`, `devflow-close`, `devflow-roadmap` |
 | `devflow-split` | nothing | `devflow-implement` |
-| `devflow-implement` | `devflow-tech-design` (its plans and its bug playbook) | `devflow-self-review`, `devflow-split`, `devflow-pr-feedback`, `devflow-close` |
+| `devflow-implement` | `devflow-tech-design` (its plans and its bug playbook) | `devflow-self-review`, `devflow-split`, `devflow-pr-feedback`, `devflow-pr-checks`, `devflow-close` |
 | `devflow-self-review` | `devflow-tech-design` (it reviews a Task from a plan) | `devflow-implement` |
-| `devflow-pr-feedback` | `devflow-implement` (it implements fixes the way that skill's step 4 does, and updates PR descriptions with its PR template rules) | `devflow-backlog` |
-| `devflow-peer-review` | `devflow-self-review` (its code and shared review briefs) | `devflow-pr-feedback` |
+| `devflow-pr-feedback` | `devflow-implement` (it implements fixes the way that skill's step 4 does, and updates PR descriptions with its PR template rules) | `devflow-backlog`, `devflow-pr-checks` |
+| `devflow-pr-checks` | nothing | `devflow-implement` (to fix a related failure on the user's own PR the way its steps 2 and 4 do), `devflow-backlog` (to log a flaky or broken test as a bug) |
+| `devflow-peer-review` | `devflow-self-review` (its code and shared review briefs) | `devflow-pr-feedback`, `devflow-pr-checks` |
 | `devflow-verify` | nothing | `devflow-implement`, `devflow-backlog`, `devflow-release`, `devflow-close` |
 | `devflow-release` | nothing | `devflow-roadmap`, `devflow-backlog`, `devflow-close` |
 | `devflow-close` | `devflow-tech-design` (it reads the plans) | `devflow-roadmap` |
@@ -147,6 +148,7 @@ These change things outside the local files, or remove local ones, so ask with t
 - creating a PR, or changing its title or description;
 - creating or pushing a tag, or creating a GitHub release (`git tag`, `gh release create`);
 - posting a PR comment, a reply or a review, or resolving a thread. Only `devflow-pr-feedback` (replies on the user's own PR) and `devflow-peer-review` (a comment-only or pending review on a colleague's PR) do this, after the user approves the exact text;
+- re-running or cancelling CI (`gh run rerun`, `gh run cancel`, `gh workflow run`), and adding or removing PR labels, which can change which checks run or what they require. Only `devflow-pr-checks` does these, after the user approves the exact command;
 - merging a PR, marking it ready for review, or a review that approves or requests changes (`gh pr merge`, `gh pr ready`, `gh pr review`). The skills never do these on their own; only when the user explicitly asks;
 - editing the roadmap document (see "Roadmap document"), wherever it lives;
 - any Jira or Confluence change: creating, editing, linking, commenting, transitioning, `addGraphContext`, and any operation run through `executeWrite` or `executeDestructive`;
@@ -202,7 +204,7 @@ Cursor only, and only when the config has `rename_chats: true`. A missing line, 
 
 **Format:** `<KEY>: <title> – <action>`, then ` NN` for a second chat with the same title.
 - **Key and title:** the issue the skill works on, with its Jira title. Drop a leading repo or package prefix from the title, as for the PR title. For a Task, that's the Task's own key, not its Story's.
-- **Action**, per skill: `Backlog` (`devflow-backlog`), `Tech design` (`devflow-tech-design`), `Split` (`devflow-split`), `Implement` (`devflow-implement`), `Self-review` (`devflow-self-review`), `PR feedback` (`devflow-pr-feedback`), `Peer review` (`devflow-peer-review`), `Verify` (`devflow-verify`), `Release` (`devflow-release`), `Close` (`devflow-close`), `Explain` (`devflow-explain`).
+- **Action**, per skill: `Backlog` (`devflow-backlog`), `Tech design` (`devflow-tech-design`), `Split` (`devflow-split`), `Implement` (`devflow-implement`), `Self-review` (`devflow-self-review`), `PR feedback` (`devflow-pr-feedback`), `PR checks` (`devflow-pr-checks`), `Peer review` (`devflow-peer-review`), `Verify` (`devflow-verify`), `Release` (`devflow-release`), `Close` (`devflow-close`), `Explain` (`devflow-explain`).
 - **Number:** search the chats with `SearchConversations` for the key (`limit: 100`). The search also matches message text, so keep only titles that are exactly the base title, or the base title, a space and two digits. None: use the base title. Otherwise add the highest number plus one, as two digits; the plain base title counts as `01`, so the second chat gets ` 02`. If the search fails, use the base title.
 - **Length:** at most 200 characters. Shorten the Jira title at a word boundary, never the key, the action or the number.
 
@@ -250,7 +252,7 @@ Ask only when the answer changes what gets built or how. Look things up in code,
 
 ```markdown
 ## D<n>: <short question>
-- **Asked:** YYYY-MM-DD, during <Backlog | Backlog review | Tech design | Plan review | Split T<n> | T<n> S<n> | Self-review T<n> | PR feedback T<n> | Verify | Release>
+- **Asked:** YYYY-MM-DD, during <Backlog | Backlog review | Tech design | Plan review | Split T<n> | T<n> S<n> | Self-review T<n> | PR feedback T<n> | PR checks T<n> | Verify | Release>
 - **Question:** <full question>
 - **Options:** <A> (Recommended) · <B> · <C>
 - **Answer:** <chosen option or free-text answer>
