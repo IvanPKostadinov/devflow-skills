@@ -34,12 +34,13 @@ The input is a Jira URL, a key (e.g. `PROJ-1234`), or a pasted description.
 - **URL or key:** call `getJiraIssue` with `view: "evidence"`. Then:
   - Fetch child issues: `searchJiraIssuesUsingJql` with `parent = <KEY> ORDER BY rank ASC`. Fetch each child with `getJiraIssue`.
   - If the issue has comments, read them with `listJiraIssueComments`. Keep the ones that change scope or behavior.
-  - Read the specs and designs linked from the ticket, its child issues and the relevant comments. Open only links that look like a spec, a design or data for this ticket, and note the rest (dashboards, PRs, chat threads) without opening them:
+  - Read the specs, designs and discussions linked from the ticket, its child issues and the relevant comments. Open only links that look like a spec, a design, data or a discussion about this ticket, and note the rest (dashboards, PRs) without opening them:
     - **Confluence:** `getConfluenceContent`.
     - **Google Docs and Sheets:** with a Google Docs or Drive tool your agent has (an MCP server or connector; in Cursor, search `GetDynamicTools` for `drive`), reading the file as text. For a long document or a Sheet with many tabs, read the parts the ticket refers to. A file that isn't found may belong to another Google account than the tool's.
     - **Figma:** with a Figma MCP if one is available (in Cursor, search `GetDynamicTools` for `figma`; elsewhere, check your tools), otherwise in the browser. Look at the linked frames, not the whole file, and note the screens, fields, states and copy they show.
+    - **Slack and Microsoft Teams threads:** with a Slack or Teams tool your agent has (an MCP server or connector; in Cursor, search `GetDynamicTools` for `slack` or `teams`). Read the linked message and its replies, not the rest of the channel or chat, and keep only what changes scope or behavior, as with Jira comments.
 
-    Only read them: never edit, comment on, share or move them. If some can't be read (no tool, authentication needed, no access, a login), list them in one message and ask with the question tool: `Continue without them (Recommended)` or `I'll paste the content or screenshots`. If a tool only needs authentication, offer to authenticate it first. Never describe a document as read if you couldn't open it.
+    Only read them: never edit, comment on, share or move them, and never post, reply or react in a chat. If some can't be read (no tool, authentication needed, no access, a login), list them in one message and ask with the question tool: `Continue without them (Recommended)` or `I'll paste the content or screenshots`. If a tool only needs authentication, offer to authenticate it first. Never describe a document as read if you couldn't open it.
   - **Roadmap:** if the description starts with `Roadmap: <ID>` (written by `devflow-backlog`), fetch the Epic, and read that roadmap item as "Roadmap document" in the conventions describes: its milestone's outcome, the constraints that apply to it, and the product decisions that affect it. Copy them into `ticket-snapshot.md`. If the roadmap can't be read, say so and continue from Jira.
 - **Pasted description:** ask in plain chat for the key, the title and the issue type if they aren't in the text. All file names depend on them.
 - **Epic:** plan per Story instead. List the Epic's Stories and ask which one to plan.
@@ -91,7 +92,7 @@ If the folder already exists, ask with the question tool:
 
 ## 5. Write ticket-snapshot.md
 
-Use [templates/ticket-snapshot.md](templates/ticket-snapshot.md). Copy the description and the acceptance criteria verbatim, summarize the relevant comments, and record what the linked specs and designs from step 1 add to the ticket. This snapshot is what later chats and review agents read, so keep everything that matters for implementation.
+Use [templates/ticket-snapshot.md](templates/ticket-snapshot.md). Copy the description and the acceptance criteria verbatim, summarize the relevant comments, and record what the linked specs, designs and discussions from step 1 add to the ticket. This snapshot is what later chats and review agents read, so keep everything that matters for implementation.
 
 ## 6. Investigate the code
 

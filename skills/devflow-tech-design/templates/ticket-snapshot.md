@@ -33,13 +33,13 @@ Fetched YYYY-MM-DD from [<KEY>](<jira_site>/browse/<KEY>). This is a copy; Jira 
 
 - **<author>, YYYY-MM-DD:** <summary of a comment that changes scope or behavior>
 
-## Specs and designs
+## Specs, designs and discussions
 
 Read YYYY-MM-DD. Copy requirements the ticket doesn't state itself (rules, limits, field lists, copy) verbatim; summarize the rest.
 
-### [<document or frame title>](<url>) (Confluence | Google Doc | Google Sheet | Figma)
+### [<document, frame or thread title>](<url>) (Confluence | Google Doc | Google Sheet | Figma | Slack thread | Teams thread)
 
-<What it specifies or shows that matters for implementation. For Figma: the screens, fields, states and copy.>
+<What it specifies or shows that matters for implementation. For Figma: the screens, fields, states and copy. For a chat thread: what was agreed, by whom and when.>
 
 ## Links
 

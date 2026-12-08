@@ -152,7 +152,7 @@ These change things outside the local files, or remove local ones, so ask with t
 - merging a PR, marking it ready for review, or a review that approves or requests changes (`gh pr merge`, `gh pr ready`, `gh pr review`). The skills never do these on their own; only when the user explicitly asks;
 - editing the roadmap document (see "Roadmap document"), wherever it lives;
 - any Jira or Confluence change: creating, editing, linking, commenting, transitioning, `addGraphContext`, and any operation run through `executeWrite` or `executeDestructive`;
-- any other Google Drive or Figma change: editing, commenting on, sharing, moving or trashing a file. The skills only read linked documents and designs;
+- any other Google Drive or Figma change, and any Slack or Microsoft Teams message: editing, commenting on, sharing, moving or trashing a file, or posting, replying or reacting in a chat. The skills only read linked documents, designs and threads;
 - the same actions through any MCP tool, such as GitKraken's (`git_commit`, `git_commit_composer`, `git_compose_apply`, `git_push`, `pull_request_create`, `pull_request_create_review`, `issues_create`, `issues_add_comment`). Prefer `git` and `gh` in the shell.
 
 How to ask:

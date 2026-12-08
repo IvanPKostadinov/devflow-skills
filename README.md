@@ -268,7 +268,7 @@ Its draft and its questions are kept in `<tickets_dir>/_backlog/<M5 or KEY>-<slu
 /devflow-tech-design <pasted ticket description>
 ```
 
-1. Fetches the ticket, its child issues and relevant comments, and reads the specs and designs they link: Confluence pages, Google Docs and Sheets, and Figma frames, with the tools your agent has (or the browser, for Figma). It saves what they add in `ticket-snapshot.md`. If a link can't be opened, it lists it and asks whether to continue without it or have you paste the content or screenshots. When `/devflow-backlog` created the Story, it also reads its roadmap item: the milestone's outcome, the constraints that apply and the product decisions.
+1. Fetches the ticket, its child issues and relevant comments, and reads the specs, designs and discussions they link: Confluence pages, Google Docs and Sheets, Figma frames, and Slack or Microsoft Teams threads, with the tools your agent has (or the browser, for Figma). It saves what they add in `ticket-snapshot.md`. If a link can't be opened, it lists it and asks whether to continue without it or have you paste the content or screenshots. When `/devflow-backlog` created the Story, it also reads its roadmap item: the milestone's outcome, the constraints that apply and the product decisions.
 2. Asks what to check the ticket against: the existing code, the docs of an external platform from your profile, the Figma design when the ticket links one, a general check only, or no check.
 3. Classifies the work and follows its playbook: a **new feature** copies the closest existing pattern and is made reachable only at the end; a **change** writes down today's behavior and finds everything that depends on it; a **bug** finds the root cause with evidence before planning a fix, and starts with a failing test.
 4. Saves a copy of the ticket in `ticket-snapshot.md`, investigates the repos (using the profile's *Repos by role* and the `domain-docs` helper skill), and writes `ticket-review.md` with findings and Jira-ready text for an improved ticket. It never edits Jira itself.
@@ -453,7 +453,7 @@ On their own, the skills only create and edit files on your laptop. Before anyth
 - re-running CI jobs, or adding or removing PR labels (only `/devflow-pr-checks` does this);
 - any edit to the roadmap document, wherever it lives (only `/devflow-roadmap` and `/devflow-backlog` make them);
 - any Jira or Confluence change, including through the generic Atlassian `executeWrite` and `executeDestructive` tools;
-- any other change to a Google Drive file or a Figma file (the skills only read them);
+- any other change to a Google Drive file or a Figma file, or posting, replying or reacting in Slack or Microsoft Teams (the skills only read them);
 - the same actions through any MCP tool, such as GitKraken's;
 - deleting or archiving a ticket folder.
 
