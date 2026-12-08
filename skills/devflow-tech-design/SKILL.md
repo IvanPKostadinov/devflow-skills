@@ -34,7 +34,12 @@ The input is a Jira URL, a key (e.g. `PROJ-1234`), or a pasted description.
 - **URL or key:** call `getJiraIssue` with `view: "evidence"`. Then:
   - Fetch child issues: `searchJiraIssuesUsingJql` with `parent = <KEY> ORDER BY rank ASC`. Fetch each child with `getJiraIssue`.
   - If the issue has comments, read them with `listJiraIssueComments`. Keep the ones that change scope or behavior.
-  - Follow linked Confluence pages that look like specs (`getConfluenceContent`). Note Figma and other links without opening them; step 2 asks whether to check the Figma design.
+  - Read the specs and designs linked from the ticket, its child issues and the relevant comments. Open only links that look like a spec, a design or data for this ticket, and note the rest (dashboards, PRs, chat threads) without opening them:
+    - **Confluence:** `getConfluenceContent`.
+    - **Google Docs and Sheets:** with a Google Docs or Drive tool your agent has (an MCP server or connector; in Cursor, search `GetDynamicTools` for `drive`), reading the file as text. For a long document or a Sheet with many tabs, read the parts the ticket refers to. A file that isn't found may belong to another Google account than the tool's.
+    - **Figma:** with a Figma MCP if one is available (in Cursor, search `GetDynamicTools` for `figma`; elsewhere, check your tools), otherwise in the browser. Look at the linked frames, not the whole file, and note the screens, fields, states and copy they show.
+
+    Only read them: never edit, comment on, share or move them. If some can't be read (no tool, authentication needed, no access, a login), list them in one message and ask with the question tool: `Continue without them (Recommended)` or `I'll paste the content or screenshots`. If a tool only needs authentication, offer to authenticate it first. Never describe a document as read if you couldn't open it.
   - **Roadmap:** if the description starts with `Roadmap: <ID>` (written by `devflow-backlog`), fetch the Epic, and read that roadmap item as "Roadmap document" in the conventions describes: its milestone's outcome, the constraints that apply to it, and the product decisions that affect it. Copy them into `ticket-snapshot.md`. If the roadmap can't be read, say so and continue from Jira.
 - **Pasted description:** ask in plain chat for the key, the title and the issue type if they aren't in the text. All file names depend on them.
 - **Epic:** plan per Story instead. List the Epic's Stories and ask which one to plan.
@@ -86,7 +91,7 @@ If the folder already exists, ask with the question tool:
 
 ## 5. Write ticket-snapshot.md
 
-Use [templates/ticket-snapshot.md](templates/ticket-snapshot.md). Copy the description and the acceptance criteria verbatim, and summarize the relevant comments. This snapshot is what later chats and review agents read, so keep everything that matters for implementation.
+Use [templates/ticket-snapshot.md](templates/ticket-snapshot.md). Copy the description and the acceptance criteria verbatim, summarize the relevant comments, and record what the linked specs and designs from step 1 add to the ticket. This snapshot is what later chats and review agents read, so keep everything that matters for implementation.
 
 ## 6. Investigate the code
 
@@ -107,7 +112,7 @@ Investigate only as deep as the plan needs: enough to name the repos, packages, 
 
 Skip this step if the user chose `Skip the ticket check` in step 2.
 
-Check the ticket, as copied in `ticket-snapshot.md`, against the sources chosen in step 2. The platform docs and Figma checks can start during step 6, as read-only subagents in parallel (a general subagent at the Light tier for docs; for Figma, a subagent that can use the browser, where your agent has one). Tell them they may not edit files or change git, PRs, Jira or Confluence.
+Check the ticket, as copied in `ticket-snapshot.md`, against the sources chosen in step 2. The platform docs check can start during step 6, as a read-only general subagent at the Light tier. Tell it that it may not edit files or change git, PRs, Jira or Confluence.
 
 - **General (always):**
   - the goal and who it's for are clear;
@@ -122,7 +127,7 @@ Check the ticket, as copied in `ticket-snapshot.md`, against the sources chosen 
   - whether the field names, allowed values, limits, defaults and required fields match what the ticket states;
   - platform constraints the ticket misses: eligibility or allowlisting, dependencies between settings, deprecations, the API version.
 - **Figma design:**
-  - Open it with a Figma MCP if one is available (in Cursor, search `GetDynamicTools` for `figma`; elsewhere, check your tools), otherwise in the browser. If Figma asks for a login, ask the user to log in in the browser tab or to paste screenshots of the frames. Never report the design as checked if you couldn't see it.
+  - Start from the frames step 1 read. If step 1 couldn't open them, ask the user to log in in the browser tab or to paste screenshots of the frames. Never report the design as checked if you couldn't see it.
   - Check that every acceptance criterion has a design, and that the design shows nothing the ticket leaves out (fields, behavior, copy).
   - Check for missing states: loading, empty, error, disabled, validation messages, long values.
 
