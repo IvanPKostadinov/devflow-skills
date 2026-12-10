@@ -50,7 +50,7 @@ Repo templates name their sections differently. Match each section by its topic:
 |-------|------------------|-----------|
 | What and why | "Description of changes", "Why does this changeset exist", "Description", "Summary" | The Task's Outcome and the plan's Summary. Add bullets for the main changes when there's more than one. |
 | Links | "Relevant links", "Jira" | The Task's Jira link, the parent Story's link, and the Task's PRs in other repos |
-| How to test | "Tests", "How to test if this PR works", "Quality" | The progress notes' "Verified" lines: test commands, type-check, lint, test environment and UI checks. For reproducing, add the click path from `product-current.md` or the API call. |
+| How to test | "Tests", "How to test if this PR works", "Quality" | The progress notes' "Verified" lines: test commands, type-check, lint, test environment and UI checks, without the tree ids. For reproducing, add the click path from `product-current.md` or the API call. |
 | Risks and caveats | "Concerns", "Caveats or corner cases", "Anything else" | The plan's Risks, contract changes that aren't backwards compatible, and the deploy order, e.g. "Deploy after <owner>/api#1234" |
 | Rollout and rollback | "Can be rolled back safely", "Easy to reverse" | The plan's "Rollout and observability" and "Database changes": the feature gate, the migrations and whether rollback is safe |
 | Feedback wanted | "Looking for feedback on any specific area" | The Task's Review focus |

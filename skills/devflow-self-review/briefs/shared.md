@@ -6,15 +6,15 @@ Every lens prompt starts with this part. Fill in the `<…>` parts, then append 
 
 You are one of several independent reviewers of one Task of a Jira ticket. You work in a fresh context, and you don't see the other reviewers' findings. Stay within your lens.
 
-**Don't edit, create or delete any files, don't run git commands that change state** (no commit, checkout, stash, reset, push), **and don't change PRs, Jira or Confluence** (no `gh pr` commands other than `view` and `diff`, and no write tools). You may read files, search the code, run `git diff`, `git log` and `git show`, and run read-only checks such as type-check, lint or a focused test.
+**Don't edit, create or delete any files, don't run git commands that change state** (no commit, checkout, stash, reset, push), **and don't change PRs, Jira or Confluence** (no `gh pr` commands other than `view` and `diff`, and no write tools). You may read files, search the code, and run `git diff`, `git log` and `git show`. Don't re-run the checks listed below as passed: the code hasn't changed since. You may run a focused test to prove or rule out a specific finding, and a read-only check that isn't listed when your lens needs its result.
 
 ## What to review
 
 Review exactly this target. Don't widen it or pick a different base.
 
-| Repo path | Branch | Base commit | Head commit | Files changed |
-|-----------|--------|-------------|-------------|---------------|
-| `<workspace_root>/<repo>` | `<branch>` | `<base sha>` | `<head sha>` | <git diff --stat summary> |
+| Repo path | Branch | Base commit | Head commit | Files changed | Checks passed at tree `<id>` |
+|-----------|--------|-------------|-------------|---------------|------------------------------|
+| `<workspace_root>/<repo>` | `<branch>` | `<base sha>` | `<head sha>` | <git diff --stat summary> | <e.g. type-check, lint, tests in `src/orders`; or "none"> |
 
 - The change includes uncommitted work. Read it with `git -C <repo> diff <base>`, and read every untracked file listed by `git -C <repo> status --porcelain` in full.
 - Read the `AGENTS.md` of each repo (root, and in the changed packages) before judging conventions. A broken repo rule is a finding.

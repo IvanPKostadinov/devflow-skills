@@ -34,7 +34,8 @@ Track progress with this checklist:
 3. For each repo in the Task, pin exactly what will be reviewed:
    - the base: `git merge-base origin/<default> HEAD`, with the default branch from "Code host" in the conventions;
    - the head: `git rev-parse HEAD`, plus the uncommitted and untracked changes on top of it;
-   - the summary: `git diff --stat <base>`, and untracked files from `git status --porcelain`.
+   - the summary: `git diff --stat <base>`, and untracked files from `git status --porcelain`;
+   - the tree id, computed as "Checks" in the conventions describes, and the checks the Task's progress notes record as passed at that tree.
 
    If there are no changes in any repo, say so and stop.
 
@@ -98,7 +99,7 @@ If a lens says `needs redesign`, recommend going back to planning for this Task 
 
 For the chosen findings, work the way `devflow-implement` does:
 - one finding at a time, following the repo's `AGENTS.md`;
-- verify each fix (type-check, lint, relevant tests);
+- verify each fix (type-check, lint, relevant tests), following "Checks" in the conventions, and record the result with its tree id in the "Review fixes" note;
 - for contract or database changes, run the plan's sync commands.
 
 If `devflow-implement` sent you here and the Task's progress notes say guided mode, don't edit the code yourself: show each fix as blocks and check the user's edits, following [its guided.md](../devflow-implement/guided.md).

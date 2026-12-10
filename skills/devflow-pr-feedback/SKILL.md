@@ -123,7 +123,7 @@ Work as [the implement skill](../devflow-implement/SKILL.md) does in its step 4:
 - stop and ask on anything in its escalation list, such as a contract change, a new dependency or a weakened test;
 - regenerate generated files with the documented commands, and never edit them by hand.
 
-Then run type-check, lint and the tests for the touched packages, using the commands from `AGENTS.md`. If a check fails and you can't fix it in two focused attempts, stop, and don't offer to tell the reviewer it's fixed.
+Then run type-check, lint and the tests for the touched packages, using the commands from `AGENTS.md` and following "Checks" in the conventions. If a check fails and you can't fix it in two focused attempts, stop, and don't offer to tell the reviewer it's fixed.
 
 ## 7. Check the PR description
 

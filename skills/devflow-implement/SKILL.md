@@ -91,13 +91,13 @@ At the start, set the Task's **Status** in the plan to `In progress`. Then, for 
    - the ticket or the plan is ambiguous about the intended behavior.
 
    Log the answer in `decisions.md` (`during T<n> S<n>`), then update the Steps in the plan. If the remaining work has grown past 6 Steps, also offer to split the rest with [the split skill](../devflow-split/SKILL.md).
-4. **Verify** with the Step's "Verify" line, plus type-check and lint for the packages you touched.
+4. **Verify** with the Step's "Verify" line, plus type-check and lint for the packages you touched, following "Checks" in the conventions.
    - If verification fails, fix it (in guided mode, as a new block). If it still fails after two focused attempts, stop and report what's failing and what you tried.
    - **Bugs:** if the fix doesn't make the reproduction from S1 pass after the third attempt, stop. The root cause in the plan is probably wrong. Report what you tried, and offer to re-investigate with the plan skill's [bug playbook](../devflow-tech-design/playbooks/bug.md) before any further fix. If you aren't on the Deep tier, recommend doing that in a new chat on a Deep model; the plan and the progress notes carry the context.
    - Manual checks (test environments from the profile's *Verify methods*, UI checks, Figma behind a login): ask the user to do them or to take over the browser. Never mark them as passed yourself.
 5. **Record progress in the plan** before moving on:
    - check the Step's box;
-   - add a progress note: `- YYYY-MM-DD S<n>: <what was done>. Files: <main files>. Verified: <how, result>. <anything surprising or left over>`
+   - add a progress note: `- YYYY-MM-DD S<n>: <what was done>. Files: <main files>. Verified: <how, result>, at tree <id>. <anything surprising or left over>`
 6. **Pause or continue:**
    - **Pause mode:** summarize the Step in two or three lines, then ask: `Continue with S<n+1>: <title>`, `Let me review first; I'll say when to continue`, `Change the remaining Steps`, `Run all remaining Steps without pausing`.
    - **Guided mode:** pause after every Step, as [guided.md](guided.md) describes.
@@ -105,7 +105,7 @@ At the start, set the Task's **Status** in the plan to `In progress`. Then, for 
 
 ## 5. Finish the Task
 
-1. Run the full checks for every package or service you touched: type-check, lint and tests, using the commands from the repo's `AGENTS.md`.
+1. Run the full checks for every package or service you touched: type-check, lint and tests, using the commands from the repo's `AGENTS.md`. Skip the ones that already passed at the current tree, as "Checks" in the conventions describes. After the last Step, that usually leaves only the tests the Steps didn't run, and the checks for packages a later Step changed again. Record the result as a progress note.
 2. Check the release requirements in the profile's *Release files* and in each repo's `AGENTS.md` (for example a change file per changed package), and add anything missing.
 3. Check the plan's "Contracts, database and type sync" section against the diff:
    - every sync command has been run;
@@ -121,7 +121,7 @@ At the start, set the Task's **Status** in the plan to `In progress`. Then, for 
 
 Ask: `Run a review agent on this Task (Recommended)` or `Skip the review`.
 
-If yes, follow [the review skill](../devflow-self-review/SKILL.md), in the `devflow-self-review` folder next to this one. It runs independent reviewer agents in parallel, asks which improvements to implement, and fixes them in this chat. Then continue with the commit step. If review fixes changed code, re-run the checks from step 5 first.
+If yes, follow [the review skill](../devflow-self-review/SKILL.md), in the `devflow-self-review` folder next to this one. It runs independent reviewer agents in parallel, asks which improvements to implement, and fixes them in this chat. Then continue with the commit step. If review fixes changed code, re-run the checks from step 5 first, skipping those the review already ran after its last fix at the current tree.
 
 ## 7. Commit and push, only when approved
 
@@ -146,12 +146,12 @@ Never commit, push or open a PR without asking, and ask separately for each. Pla
    - Stage each commit's files by path, never with `git add -A`.
    - Never stage anything from `<tickets_dir>`.
    - Never bypass hooks with `--no-verify`. If a pre-commit hook fails, fix the cause, show what changed, and ask again.
-   - In a split, run the type-check for the touched packages after each commit. If it fails, undo that commit with `git reset --soft HEAD~1`, move the missing files into it, and tell the user what changed in the split.
+   - In a split, type-check each commit except the last one on its own, for the touched packages. The working copy still holds the later commits' changes, so first set them aside with `git stash push --include-untracked`, run the type-check, then `git stash pop`. If the pop reports a problem, stop and tell the user; the changes are still in the stash. The last commit's tree is the one step 5 checked, so it needs no type-check. If a type-check fails, undo that commit with `git reset --soft HEAD~1`, move the missing files into it, and tell the user what changed in the split.
    - Commit only what was approved. If the staged files or a message no longer match the proposal (for example, a pre-commit hook reformatted files), show the difference and ask again.
 4. **Record:** set the Task's **Status** to `Committed`, and add every commit's hash and message to the progress notes.
 5. **Check the branch before pushing**, in each repo:
    - Never push the default branch.
-   - Run `git fetch`, then `git rev-list --count HEAD..origin/<default>`. If the branch is behind, say by how many commits and ask: `Rebase onto origin/<default> and re-run the checks (Recommended)`, `Merge origin/<default> and re-run the checks`, `Push as it is`. After a rebase or merge, re-run the checks from "5. Finish the Task" before pushing.
+   - Run `git fetch`, then `git rev-list --count HEAD..origin/<default>`. If the branch is behind, say by how many commits and ask: `Rebase onto origin/<default> and re-run the checks (Recommended)`, `Merge origin/<default> and re-run the checks`, `Push as it is`. After a rebase or merge, re-run the checks from "5. Finish the Task" before pushing, for the packages that both this Task and the incoming commits changed: note `git merge-base HEAD origin/<default>` before rebasing, and list the incoming files with `git diff --name-only <that merge-base> origin/<default>`. When they share none, re-run only the type-check of the touched packages, and say that CI runs the rest.
 6. **Push:** ask separately, with the exact command written in the chat and in the question: `Push the branch` or `Don't push yet`. Push with `git push -u origin <branch>`. If a rebase rewrote a branch that's already on `origin`, the push needs `git push --force-with-lease origin <branch>`: say so and why in the question. Never use `--force`.
 7. **PR:** after pushing, follow "Open the PR" below.
 8. **Hand off:** end with the prompt for the next Task that isn't Committed and its recommended model, from the plan's "Starting a task chat" section. Remind the user to open it in a new chat. Mention that once reviewers comment on the PR, `devflow-pr-feedback <PR link>` triages and addresses the comments, in a new chat on the Balanced tier, and that if a check fails on the PR, `devflow-pr-checks <PR link>` finds out whether the change caused it, also in a new chat on the Balanced tier. If every Task is now `Committed` or `Split`, there's no next Task: say instead that once all PRs are merged and the Jira issues are done, `devflow-close <KEY>` can delete or archive the ticket folder, on the Light tier.

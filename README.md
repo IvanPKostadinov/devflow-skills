@@ -298,9 +298,9 @@ Every new Task must be mergeable and deployable on its own. It splits by feature
 
 1. Reads the plan, the snapshot, the decisions and each repo's `AGENTS.md`, checks the Task's dependencies, and prepares the branch in each repo from its default branch.
 2. Asks how to run the Steps: all at once, pausing after each, or guided. In guided mode you write the code: each Step comes as small numbered diff blocks with a jump target (`<absolute path>:<line>`), and you send `pick`, `add 2 5`, `done`, `explain 9` or `run`. It always checks your edits against the blocks.
-3. Implements one Step at a time, verifies it, and records progress in the plan. It stops and asks instead of improvising when a Step can't be done as planned, needs a new dependency, weakens a test, or crosses a boundary the plan doesn't mention.
-4. At the end, runs the full checks, adds the release files from your profile, re-runs the type syncs, fixes stale docs, and records the Task's code decisions where the repo keeps them (after asking).
-5. Offers a review, then proposes commits, each asked separately, then the push, then a draft PR filled from the ticket files using the repo's PR template. Without `gh`, it gives you the text and the compare link.
+3. Implements one Step at a time, verifies it, and records progress in the plan. The progress note records the checks with a fingerprint of the code, so no later step, the review included, runs a check again on code it already passed on. It stops and asks instead of improvising when a Step can't be done as planned, needs a new dependency, weakens a test, or crosses a boundary the plan doesn't mention.
+4. At the end, runs the full checks that haven't already passed on the current code, adds the release files from your profile, re-runs the type syncs, fixes stale docs, and records the Task's code decisions where the repo keeps them (after asking).
+5. Offers a review, then proposes commits, each asked separately, then the push, then a draft PR filled from the ticket files using the repo's PR template. Without `gh`, it gives you the text and the compare link. In a split, it type-checks each commit but the last on its own, with the later changes stashed. After a rebase, it re-runs the checks for the packages the incoming commits also changed, or only the type-check when they share none.
 
 Resume by running the same prompt in a new chat.
 
@@ -310,7 +310,7 @@ Resume by running the same prompt in a new chat.
 /devflow-self-review @<tickets_dir>/PROJ-1234-.../PROJ-1234-...-story.md T2
 ```
 
-Runs independent reviewer agents in parallel on a pinned target, each with a fresh context:
+Runs independent reviewer agents in parallel on a pinned target, each with a fresh context. The target lists the checks that already passed on that code, which the reviewers don't run again:
 
 | Lens | Runs | Checks |
 |------|------|--------|

@@ -334,6 +334,22 @@ subagent_models:
 
 **Record the model** a chat runs on, as your system prompt names it, or `unknown`, where a skill writes its first progress note. Over a few tickets, this shows which tier was enough for which kind of Task.
 
+## Checks
+
+Type-check, lint and tests give the same result on the same code. Run a check again only when the code it covers has changed.
+
+- **Fingerprint the code** before a check, per repo. The fingerprint is the tree id of the working copy, staged, unstaged and untracked changes included. It stays the same when those changes are committed, and running it doesn't touch the real index:
+
+  ```bash
+  f=$(mktemp -u) && GIT_INDEX_FILE=$f git read-tree HEAD && GIT_INDEX_FILE=$f git add -A && GIT_INDEX_FILE=$f git write-tree; rm -f "$f"
+  ```
+- **Record each passing check** in the Task's progress notes, with the fingerprint's first 12 characters: `Verified: type-check, lint (<packages>) pass; tests <scope> pass, at tree <id>`. A failing check is recorded too, but never skips anything.
+- **Skip a check** when the same check, over the same scope, already passed at the current fingerprint, in this chat or in the progress notes. Write `<check>: skipped, unchanged since <where it passed, e.g. S3 or Review round 1>` instead of running it.
+- **Scope counts:** lint of one package doesn't cover another, and a focused test run doesn't cover the package's tests. After a change, re-run only the checks for the packages it touched, plus the type-check of packages that use a changed type.
+- **Which commands:** the ones in the repo's `AGENTS.md`. "Tests" means the tests of the touched packages or folders. Run a slower whole-repo suite, such as an integration or end-to-end suite, only when the plan's Verify line or the repo's `AGENTS.md` asks for it; otherwise say that CI runs it on the PR. Run a formatter only when lint reports formatting problems or `AGENTS.md` asks for it.
+- **Pre-commit hooks:** before the first commit in a chat, look at what the repo's hook runs (e.g. `.husky/`, a `lint-staged` config, `.pre-commit-config.yaml`). Don't run those checks yourself right before committing; the hook runs them on the staged files. If the hook changed files, the fingerprint changed, so checks that cover those files run again.
+- **Reviewer subagents** get the passing checks at the pinned fingerprint and don't re-run them. They may run a focused test to prove or rule out a specific finding.
+
 ## Git rules
 
 - Never commit, push, or open a PR without asking first, and ask separately for each (see "Actions that need approval", including its one exception for the scheduled model-tier check).
